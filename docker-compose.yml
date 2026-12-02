@@ -1,0 +1,46 @@
+services:
+  pondus:
+    build: .
+    image: pondus:latest
+    container_name: pondus
+    restart: unless-stopped
+    # Sin puertos abiertos hacia la red: se entra solo por la URL pública (túnel de Cloudflare).
+    # Acceso local de emergencia desde la propia Pi: curl http://127.0.0.1:8090
+    ports:
+      - "127.0.0.1:8090:8080"
+    environment:
+      - TZ=Europe/Madrid
+      - PUBLIC_URL=${PUBLIC_URL:-https://pondus.bivik.es}
+      - GOOGLE_CLIENT_ID=${GOOGLE_CLIENT_ID:-}
+    volumes:
+      - ./data:/data       # aquí vive pondus.db (solo accesible para el contenedor)
+    read_only: true
+    tmpfs:
+      - /tmp:size=16m,mode=1777
+    cap_drop: [ALL]
+    cap_add: [CHOWN, DAC_OVERRIDE, FOWNER, SETUID, SETGID]   # solo para ajustar permisos de /data al arrancar
+    security_opt:
+      - no-new-privileges:true
+    pids_limit: 200
+    mem_limit: 512m
+    logging:
+      driver: json-file
+      options: { max-size: "5m", max-file: "3" }
+
+  tunnel:
+    image: cloudflare/cloudflared:latest
+    container_name: pondus-tunnel
+    restart: unless-stopped
+    command: tunnel --no-autoupdate run
+    environment:
+      - TUNNEL_TOKEN=${CLOUDFLARE_TUNNEL_TOKEN:?Falta CLOUDFLARE_TUNNEL_TOKEN en el fichero .env}
+    depends_on:
+      - pondus
+    read_only: true
+    cap_drop: [ALL]
+    security_opt:
+      - no-new-privileges:true
+    mem_limit: 128m
+    logging:
+      driver: json-file
+      options: { max-size: "5m", max-file: "3" }
