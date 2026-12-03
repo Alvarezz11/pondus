@@ -1,4 +1,4 @@
-import Database from 'better-sqlite3';
+import Database from 'better-sqlite3-multiple-ciphers';
 import fs from 'node:fs';
 import path from 'node:path';
 
@@ -7,7 +7,51 @@ fs.mkdirSync(DATA_DIR, { recursive: true, mode: 0o700 });
 try { fs.chmodSync(DATA_DIR, 0o700); } catch { /* sin permisos para cambiarlo */ }
 
 const DB_FILE = path.join(DATA_DIR, 'pondus.db');
+
+// ---------- cifrado de la base de datos (SQLCipher, AES-256) ----------
+const KEY = (process.env.DB_ENCRYPTION_KEY || '').trim();
+const quoteKey = (k) => `'${k.replace(/'/g, "''")}'`;
+function isPlainSqlite(file) {
+  try {
+    const fd = fs.openSync(file, 'r');
+    const buf = Buffer.alloc(16);
+    fs.readSync(fd, buf, 0, 16, 0);
+    fs.closeSync(fd);
+    return buf.toString('latin1') === 'SQLite format 3\u0000';
+  } catch { return false; }
+}
+const exists = fs.existsSync(DB_FILE) && fs.statSync(DB_FILE).size > 0;
+
+if (KEY) {
+  if (KEY.length < 16) { console.error('DB_ENCRYPTION_KEY es demasiado corta (mínimo 16 caracteres).'); process.exit(1); }
+  if (exists && isPlainSqlite(DB_FILE)) {
+    // Migración única: la base de datos existente se cifra en el sitio
+    const backup = path.join(DATA_DIR, 'pondus-sin-cifrar.bak');
+    const plain = new Database(DB_FILE);
+    plain.pragma('wal_checkpoint(TRUNCATE)');
+    fs.copyFileSync(DB_FILE, backup);
+    try { fs.chmodSync(backup, 0o600); } catch { /* nada */ }
+    plain.pragma('journal_mode = DELETE');
+    plain.pragma("cipher = 'sqlcipher'");
+    plain.pragma(`rekey = ${quoteKey(KEY)}`);
+    plain.close();
+    console.log(`Base de datos cifrada. Copia SIN cifrar guardada en ${backup}: bórrala cuando compruebes que todo funciona.`);
+  }
+} else if (exists && !isPlainSqlite(DB_FILE)) {
+  console.error('La base de datos está cifrada y falta DB_ENCRYPTION_KEY.');
+  process.exit(1);
+} else {
+  console.warn('AVISO: base de datos SIN cifrar (define DB_ENCRYPTION_KEY para cifrarla).');
+}
+
 export const db = new Database(DB_FILE);
+if (KEY) {
+  db.pragma("cipher = 'sqlcipher'");
+  db.pragma(`key = ${quoteKey(KEY)}`);
+  try { db.prepare('SELECT count(*) FROM sqlite_master').get(); }
+  catch { console.error('No se puede abrir la base de datos: DB_ENCRYPTION_KEY incorrecta.'); process.exit(1); }
+}
+export const DB_ENCRYPTED = !!KEY;
 for (const f of [DB_FILE, DB_FILE + '-wal', DB_FILE + '-shm']) { try { fs.chmodSync(f, 0o600); } catch { /* aún no existe */ } }
 db.pragma('journal_mode = WAL');
 db.pragma('foreign_keys = ON');

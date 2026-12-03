@@ -39,7 +39,7 @@ Pondus sustituye al clásico bloc de notas del gimnasio (`Press banca - 70 kg x 
 |---|---|
 | Frontend | React 19 + Vite, sin librerías de UI; gráficas SVG hechas a mano |
 | Backend | Node.js 22 + Express 5 |
-| Base de datos | SQLite (`better-sqlite3`), un único fichero |
+| Base de datos | SQLite cifrado con SQLCipher (`better-sqlite3-multiple-ciphers`), un único fichero |
 | Autenticación | Contraseñas con bcrypt, sesión con token en cookie `HttpOnly`; Google Sign‑In opcional |
 | Despliegue | Docker multi-stage (arm64/amd64) + Cloudflare Tunnel |
 
@@ -62,12 +62,13 @@ Requisitos: Docker con Compose y un dominio en Cloudflare.
    git clone https://github.com/Alvarezz11/pondus.git
    cd pondus
    cp .env.example .env    # pon CLOUDFLARE_TUNNEL_TOKEN y PUBLIC_URL
+   sed -i "s/^DB_ENCRYPTION_KEY=.*/DB_ENCRYPTION_KEY=$(openssl rand -hex 32)/" .env
    chmod 600 .env
    docker compose up -d --build
    ```
 3. Abre tu URL. **La primera cuenta que se registra es la de administrador.**
 
-Todos los datos viven en `./data/pondus.db`: copiar esa carpeta es hacer una copia de seguridad completa.
+Todos los datos viven en `./data/pondus.db`, **cifrada con AES-256 (SQLCipher)**. Copiar esa carpeta es hacer una copia de seguridad completa, pero solo sirve junto con `DB_ENCRYPTION_KEY`: guarda la clave en un gestor de contraseñas, porque sin ella los datos no se pueden recuperar.
 
 <details>
 <summary><b>Iniciar sesión con Google (opcional)</b></summary>
@@ -86,6 +87,7 @@ Una cuenta existente se vincula desde *Ajustes → Vincular con Google*.
 - **Fuerza bruta:** límites por IP y bloqueo de una cuenta durante 15 minutos tras 5 fallos.
 - **CSRF, XSS y clickjacking:** cabecera propia obligatoria y comprobación de `Origin`, CSP estricta y `frame-ancestors 'none'` (Helmet).
 - **Datos:** consultas SQL parametrizadas, validación y límites en todas las entradas, aislamiento por usuario.
+- **Base de datos cifrada:** SQLCipher (AES-256). Sin la clave, el fichero es ilegible, y una base de datos antigua sin cifrar se cifra automáticamente al arrancar.
 - **Contenedor:** sistema de ficheros de solo lectura, proceso sin root y sin capacidades (`cap_drop: ALL`, `no-new-privileges`), base de datos con permisos `600` y sin puerto de red.
 
 ## Desarrollo

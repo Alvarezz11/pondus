@@ -11,9 +11,10 @@ services:
     environment:
       - TZ=Europe/Madrid
       - PUBLIC_URL=${PUBLIC_URL:-https://pondus.bivik.es}
+      - DB_ENCRYPTION_KEY=${DB_ENCRYPTION_KEY:?Falta DB_ENCRYPTION_KEY en .env - genera una con openssl rand -hex 32}
       - GOOGLE_CLIENT_ID=${GOOGLE_CLIENT_ID:-}
     volumes:
-      - ./data:/data       # aquí vive pondus.db (solo accesible para el contenedor)
+      - ./data:/data       # aquí vive pondus.db, cifrada con DB_ENCRYPTION_KEY
     read_only: true
     tmpfs:
       - /tmp:size=16m,mode=1777
