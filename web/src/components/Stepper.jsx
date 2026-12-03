@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Minus, Plus } from './Icons.jsx';
 import { fmtNum, parseNum } from '../utils.js';
+import { t } from '../i18n.js';
 
 /** Selector numérico con botones +/−; admite coma decimal. */
 export default function Stepper({ value, onChange, step = 1, min = 0, max = 9999, decimals = 0, unit, placeholder }) {
@@ -17,7 +18,7 @@ export default function Stepper({ value, onChange, step = 1, min = 0, max = 9999
 
   return (
     <div className="stepper">
-      <button type="button" onClick={() => bump(-step)} aria-label="Restar"><Minus /></button>
+      <button type="button" onClick={() => bump(-step)} aria-label={t('Restar')}><Minus /></button>
       <input
         inputMode={decimals ? 'decimal' : 'numeric'}
         value={text}
@@ -30,7 +31,7 @@ export default function Stepper({ value, onChange, step = 1, min = 0, max = 9999
         }}
       />
       {unit && <span className="unit">{unit}</span>}
-      <button type="button" onClick={() => bump(step)} aria-label="Sumar"><Plus /></button>
+      <button type="button" onClick={() => bump(step)} aria-label={t('Sumar')}><Plus /></button>
     </div>
   );
 }

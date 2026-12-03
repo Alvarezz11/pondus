@@ -1,4 +1,5 @@
 import { useId, useMemo, useState } from 'react';
+import { t } from '../i18n.js';
 import { addDays, fmtDateShort, fmtNum, MONTHS_SHORT, parseDate, todayStr } from '../utils.js';
 
 const ACC = 'var(--accent)';
@@ -56,7 +57,7 @@ export function LineChart({ points, unit = 'kg', height = 190 }) {
     return { ticks, y, pts };
   }, [points, H]);
 
-  if (!geo) return <div className="empty">Aún no hay marcas.</div>;
+  if (!geo) return <div className="empty">{t('Aún no hay marcas.')}</div>;
   const { ticks, y, pts } = geo;
   const line = pts.map((p, i) => `${i ? 'L' : 'M'}${p[0].toFixed(1)},${p[1].toFixed(1)}`).join(' ');
   const area = `${line} L${pts[pts.length - 1][0].toFixed(1)},${H - B} L${pts[0][0].toFixed(1)},${H - B} Z`;
@@ -154,7 +155,7 @@ export function WeekBars({ weeks, goal }) {
         })}
         {goal > 0 && <>
           <line x1={L} x2={W - R} y1={y(goal)} y2={y(goal)} style={{ stroke: 'var(--text-2)' }} strokeWidth="1.5" strokeDasharray="5 4" />
-          <text x={W - R} y={y(goal) - 5} textAnchor="end" style={{ fill: 'var(--text-2)', fontWeight: 600 }}>objetivo {goal}</text>
+          <text x={W - R} y={y(goal) - 5} textAnchor="end" style={{ fill: 'var(--text-2)', fontWeight: 600 }}>{t('objetivo {n}', { n: goal })}</text>
         </>}
       </svg>
       {sel !== null && (
@@ -162,7 +163,7 @@ export function WeekBars({ weeks, goal }) {
           left: `${Math.min(80, Math.max(20, ((L + sel * bw + bw / 2) / W) * 100))}%`,
           top: `${(Math.min(y(weeks[sel].count), goal ? y(goal) : H) / H) * 100}%`,
         }}>
-          <b>{weeks[sel].count}</b> {weeks[sel].count === 1 ? 'día' : 'días'} <span className="muted">· semana del {fmtDateShort(weeks[sel].start)}</span>
+          <b>{weeks[sel].count}</b> {t(weeks[sel].count === 1 ? 'día' : 'días')} <span className="muted">· {t('semana del {d}', { d: fmtDateShort(weeks[sel].start) })}</span>
         </div>
       )}
     </div>

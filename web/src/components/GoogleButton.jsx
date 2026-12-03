@@ -1,4 +1,5 @@
 import { useEffect, useRef } from 'react';
+import { getLang } from '../i18n.js';
 
 let loading = null;
 function loadGsi() {
@@ -36,7 +37,7 @@ export default function GoogleButton({ clientId, mode = 'redirect', onCredential
       });
       const dark = document.documentElement.dataset.theme !== 'light';
       window.google.accounts.id.renderButton(ref.current, {
-        theme: dark ? 'filled_black' : 'outline', size: 'large', shape: 'pill', text, locale: 'es',
+        theme: dark ? 'filled_black' : 'outline', size: 'large', shape: 'pill', text, locale: getLang(),
         width: Math.min(360, ref.current.offsetWidth || 320),
       });
     }).catch(() => {});

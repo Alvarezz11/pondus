@@ -136,6 +136,7 @@ if (!userCols.includes('google_sub')) db.exec('ALTER TABLE users ADD COLUMN goog
 if (!userCols.includes('email')) db.exec('ALTER TABLE users ADD COLUMN email TEXT');
 db.exec('CREATE UNIQUE INDEX IF NOT EXISTS idx_users_google ON users(google_sub) WHERE google_sub IS NOT NULL');
 const exCols = db.prepare('PRAGMA table_info(exercises)').all().map((c) => c.name);
+if (!userCols.includes('lang')) db.exec("ALTER TABLE users ADD COLUMN lang TEXT NOT NULL DEFAULT 'auto'");
 if (!exCols.includes('equipment')) db.exec("ALTER TABLE exercises ADD COLUMN equipment TEXT NOT NULL DEFAULT ''");
 
 db.exec('CREATE TABLE IF NOT EXISTS settings (key TEXT PRIMARY KEY, value TEXT NOT NULL)');
@@ -158,7 +159,11 @@ export const EQUIPMENT = ['barra', 'mancuernas', 'polea', 'maquina', 'corporal',
 export const THEMES = ['dark', 'light', 'auto'];
 export const ACCENTS = ['lima', 'naranja', 'azul', 'rojo', 'violeta'];
 
-export const DEFAULT_GROUPS = ['Pecho', 'Espalda', 'Pierna', 'Hombro', 'Bíceps', 'Tríceps', 'Core', 'Cardio'];
+export const DEFAULT_GROUPS = {
+  es: ['Pecho', 'Espalda', 'Pierna', 'Hombro', 'Bíceps', 'Tríceps', 'Core', 'Cardio'],
+  en: ['Chest', 'Back', 'Legs', 'Shoulders', 'Biceps', 'Triceps', 'Core', 'Cardio'],
+};
+export const LANGS = ['auto', 'es', 'en'];
 
 /** Compara dos marcas: >0 si a es mejor que b. Más peso gana; a igualdad, más reps. */
 export function compareMarks(a, b) {
@@ -184,9 +189,9 @@ export function bestRecord(records) {
   return best;
 }
 
-export function createDefaultGroups(userId) {
+export function createDefaultGroups(userId, lang = 'es') {
   const ins = db.prepare('INSERT INTO groups (user_id, name, color_idx, sort) VALUES (?, ?, ?, ?)');
-  DEFAULT_GROUPS.forEach((name, i) => ins.run(userId, name, i % 8, i));
+  (DEFAULT_GROUPS[lang] || DEFAULT_GROUPS.es).forEach((name, i) => ins.run(userId, name, i % 8, i));
 }
 
 export function cleanupTokens() {

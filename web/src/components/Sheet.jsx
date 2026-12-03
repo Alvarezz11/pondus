@@ -1,6 +1,7 @@
 import { useEffect } from 'react';
 import { createPortal } from 'react-dom';
 import { X } from './Icons.jsx';
+import { t } from '../i18n.js';
 
 export default function Sheet({ open, onClose, title, eyebrow, children, footer, headRight }) {
   useEffect(() => {
@@ -23,7 +24,7 @@ export default function Sheet({ open, onClose, title, eyebrow, children, footer,
             {eyebrow && <div className="kicker ellipsis">{eyebrow}</div>}
             <div className="title ellipsis">{title}</div>
           </div>
-          <button className="icon-btn plain" onClick={onClose} aria-label="Cerrar"><X /></button>
+          <button className="icon-btn plain" onClick={onClose} aria-label={t('Cerrar')}><X /></button>
         </div>
         <div className="sheet-body">{children}</div>
         {footer && <div className="sheet-foot">{footer}</div>}

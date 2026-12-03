@@ -28,6 +28,7 @@ Pondus sustituye al clásico bloc de notas del gimnasio (`Press banca - 70 kg x 
 - **Importador:** pega tu bloc de notas tal cual y Pondus reconoce grupos, ejercicios y récords, con vista previa.
 - **Multiusuario:** cada persona tiene su cuenta y solo ve sus datos. Un único administrador puede abrir o cerrar los registros.
 - **Instalable (PWA):** en el móvil se instala desde el navegador y abre a pantalla completa y sin conexión. En el ordenador tiene un diseño propio con menú lateral.
+- **Bilingüe:** español e inglés, según el idioma del móvil o eligiéndolo en Ajustes.
 - **Personalizable:** tema claro, oscuro o automático y 5 colores de acento.
 - **Exportación** de todos tus datos en JSON.
 
@@ -107,6 +108,7 @@ cd web && npm install && npm run dev      # frontend en :5173 (proxy /api → :8
     ├── App.jsx      Shell y router (menú lateral en escritorio, barra inferior en móvil)
     ├── pages/       Inicio, Ejercicios, Detalle, Calendario, Estadísticas, Ajustes, Login
     ├── components/  Hojas de registro, gráficas SVG, pantalla de instalación…
+    ├── i18n.js      Traducciones (español / inglés)
     ├── theme.js     Temas y colores de acento
     └── styles.css   Sistema de diseño
 ```

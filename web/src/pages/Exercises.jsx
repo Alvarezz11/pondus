@@ -3,6 +3,8 @@ import { useStore } from '../store.jsx';
 import { Plus, Search } from '../components/Icons.jsx';
 import Mark from '../components/Mark.jsx';
 import ExerciseSheet from '../components/ExerciseSheet.jsx';
+import { t, tp } from '../i18n.js';
+import Rich from '../components/Rich.jsx';
 import { cap, equipmentLabel, groupColor, norm, relDate } from '../utils.js';
 
 export default function Exercises() {
@@ -35,19 +37,19 @@ export default function Exercises() {
     <div className="page">
       <div className="page-head">
         <div>
-          <div className="kicker">{active.length} {active.length === 1 ? 'ejercicio' : 'ejercicios'}</div>
-          <h1 className="title">Ejercicios</h1>
+          <div className="kicker">{tp(active.length, '1 ejercicio', '{n} ejercicios')}</div>
+          <h1 className="title">{t('Ejercicios')}</h1>
         </div>
-        <button className="btn primary desktop-only" onClick={() => setAdding(true)}><Plus /> Nuevo ejercicio</button>
+        <button className="btn primary desktop-only" onClick={() => setAdding(true)}><Plus /> {t('Nuevo ejercicio')}</button>
       </div>
 
       <div className="cols main-side" style={{ marginBottom: 6 }}>
-        <div className="search"><Search /><input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Buscar ejercicio…" type="search" /></div>
+        <div className="search"><Search /><input value={q} onChange={(e) => setQ(e.target.value)} placeholder={t('Buscar ejercicio…')} type="search" /></div>
         <div />
       </div>
       {allKeys.length > 1 && (
         <div className="chips" style={{ marginTop: 10 }}>
-          <button className={`chip ${selected.length === 0 ? 'active' : ''}`} onClick={() => setSelected([])}>Todos</button>
+          <button className={`chip ${selected.length === 0 ? 'active' : ''}`} onClick={() => setSelected([])}>{t('Todos')}</button>
           {usedGroups.map((g) => (
             <button key={g.id} className={`chip ${selected.includes(g.id) ? 'active' : ''}`} onClick={() => toggleGroup(g.id)} aria-pressed={selected.includes(g.id)}>
               <span className="dot" style={{ background: groupColor(g) }} />{g.name}
@@ -55,27 +57,27 @@ export default function Exercises() {
           ))}
           {hasUngrouped && (
             <button className={`chip ${selected.includes('none') ? 'active' : ''}`} onClick={() => toggleGroup('none')} aria-pressed={selected.includes('none')}>
-              <span className="dot" style={{ background: groupColor(null) }} />Sin grupo
+              <span className="dot" style={{ background: groupColor(null) }} />{t('Sin grupo')}
             </button>
           )}
         </div>
       )}
 
-      {showArchived && <div className="badge grey mt">Archivados</div>}
+      {showArchived && <div className="badge grey mt">{t('Archivados')}</div>}
 
       {exercises.length === 0 && (
         <div className="card empty mt-lg">
-          Aún no tienes ejercicios.<br />Pulsa <b className="accent">+</b> para añadir uno o importa tu bloc desde <a className="link" href="#/perfil">Ajustes</a>.
+          {t('Aún no tienes ejercicios.')}<br /><Rich s="Pulsa **+** para añadir uno o importa tu bloc desde" /> <a className="link" href="#/perfil">{t('Ajustes')}</a>.
         </div>
       )}
-      {exercises.length > 0 && sections.length === 0 && <div className="empty">Sin resultados.</div>}
+      {exercises.length > 0 && sections.length === 0 && <div className="empty">{t('Sin resultados.')}</div>}
 
       <div className="groups-grid" style={{ marginTop: 18 }}>
         {sections.map(({ group, items }) => (
           <section key={group?.id ?? 'none'}>
             <div className="section-label">
               <span className="dot" style={{ background: groupColor(group) }} />
-              <span className="h2">{group?.name ?? 'Sin grupo'}</span>
+              <span className="h2">{group?.name ?? t('Sin grupo')}</span>
               <span className="count">{items.length}</span>
             </div>
             <div className="list">
@@ -83,7 +85,7 @@ export default function Exercises() {
                 <a key={e.id} className="item" href={`#/ejercicios/${e.id}`}>
                   <div className="grow">
                     <div className="t ellipsis">{e.name}</div>
-                    <div className="s">{[equipmentLabel(e.equipment), e.pr ? cap(relDate(e.pr.date)) : 'Sin marcas'].filter(Boolean).join(' · ')}</div>
+                    <div className="s">{[equipmentLabel(e.equipment), e.pr ? cap(relDate(e.pr.date)) : t('Sin marcas')].filter(Boolean).join(' · ')}</div>
                   </div>
                   {e.pr ? <Mark weight={e.pr.weight} reps={e.pr.reps} /> : <span className="dim">—</span>}
                 </a>
@@ -96,12 +98,12 @@ export default function Exercises() {
       {archivedCount > 0 && (
         <div className="center mt-lg">
           <button className="link" style={{ color: 'var(--text-2)' }} onClick={() => setShowArchived((s) => !s)}>
-            {showArchived ? '← Volver a los activos' : `Ver archivados (${archivedCount})`}
+            {showArchived ? t('← Volver a los activos') : t('Ver archivados ({n})', { n: archivedCount })}
           </button>
         </div>
       )}
 
-      <button className="fab mobile-only" onClick={() => setAdding(true)} aria-label="Añadir ejercicio"><Plus /></button>
+      <button className="fab mobile-only" onClick={() => setAdding(true)} aria-label={t('Añadir ejercicio')}><Plus /></button>
       <ExerciseSheet open={adding} onClose={() => setAdding(false)} defaultGroupId={selected.length === 1 && selected[0] !== 'none' ? selected[0] : undefined}
         onCreated={(ex) => { location.hash = `#/ejercicios/${ex.id}`; }} />
     </div>

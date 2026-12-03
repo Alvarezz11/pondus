@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { useStore } from './store.jsx';
 import { Calendar, Chart, Dumbbell, Home as HomeIcon, Logo, Settings } from './components/Icons.jsx';
 import { APP_NAME } from './config.js';
+import { t } from './i18n.js';
 import Login from './pages/Login.jsx';
 import InstallGate, { shouldShowInstallGate } from './components/InstallGate.jsx';
 import Home from './pages/Home.jsx';
@@ -54,9 +55,9 @@ export default function App() {
       <aside className="side">
         <div className="side-brand"><span className="logo-sm"><Logo /></span><b>{APP_NAME}</b></div>
         <nav>
-          {TABS.map((t) => {
-            const Icon = t.icon;
-            return <a key={t.href} href={t.href} className={t.match(route) ? 'active' : ''}><Icon />{t.label}</a>;
+          {TABS.map((tab) => {
+            const Icon = tab.icon;
+            return <a key={tab.href} href={tab.href} className={tab.match(route) ? 'active' : ''}><Icon />{t(tab.label)}</a>;
           })}
         </nav>
         <a className="side-user" href="#/perfil">
@@ -67,9 +68,9 @@ export default function App() {
       <main key={route}>{page}</main>
       <nav className="tabbar">
         <div className="tabbar-inner">
-          {TABS.map((t) => {
-            const Icon = t.icon;
-            return <a key={t.href} href={t.href} className={t.match(route) ? 'active' : ''}><Icon />{t.label}</a>;
+          {TABS.map((tab) => {
+            const Icon = tab.icon;
+            return <a key={tab.href} href={tab.href} className={tab.match(route) ? 'active' : ''}><Icon />{t(tab.label)}</a>;
           })}
         </div>
       </nav>

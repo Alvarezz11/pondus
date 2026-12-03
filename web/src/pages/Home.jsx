@@ -4,7 +4,8 @@ import Streak from '../components/Streak.jsx';
 import { Bolt, Check } from '../components/Icons.jsx';
 import Mark from '../components/Mark.jsx';
 import DaySheet from '../components/DaySheet.jsx';
-import { addDays, cap, DOW_LONG, DOW_SHORT, dow, groupColor, MONTHS, parseDate, relDate, todayStr } from '../utils.js';
+import { t, tp } from '../i18n.js';
+import { addDays, cap, DOW_SHORT, fmtDateLong, groupColor, parseDate, relDate, todayStr } from '../utils.js';
 
 function Ring({ value, max }) {
   const r = 42, c = 2 * Math.PI * r;
@@ -16,7 +17,7 @@ function Ring({ value, max }) {
         <circle cx="50" cy="50" r={r} fill="none" strokeWidth="9" strokeLinecap="round"
           style={{ stroke: 'var(--accent)', transition: 'stroke-dashoffset .6s' }} strokeDasharray={c} strokeDashoffset={c * (1 - f)} />
       </svg>
-      <div className="lbl"><div><b>{value}<span style={{ display: 'inline', fontSize: 18, color: 'var(--text-3)' }}>/{max}</span></b><span>días</span></div></div>
+      <div className="lbl"><div><b>{value}<span style={{ display: 'inline', fontSize: 18, color: 'var(--text-3)' }}>/{max}</span></b><span>{t('días')}</span></div></div>
     </div>
   );
 }
@@ -39,8 +40,8 @@ export default function Home() {
     <div className="page">
       <div className="page-head">
         <div>
-          <div className="kicker">{cap(DOW_LONG[dow(today)])}, {d.getDate()} de {MONTHS[d.getMonth()]}</div>
-          <h1 className="title">Hola, {user.display_name}</h1>
+          <div className="kicker">{cap(fmtDateLong(today))}</div>
+          <h1 className="title">{t('Hola, {name}', { name: user.display_name })}</h1>
         </div>
       </div>
 
@@ -49,12 +50,12 @@ export default function Home() {
           <div className="card">
             <div className="week-card">
               {goal > 0 ? <Ring value={done} max={goal} /> : (
-                <div className="ring"><div className="lbl"><div><b>{done}</b><span>{done === 1 ? 'día' : 'días'}</span></div></div></div>
+                <div className="ring"><div className="lbl"><div><b>{done}</b><span>{t(done === 1 ? 'día' : 'días')}</span></div></div></div>
               )}
               <div className="grow">
-                <div className="h2">Esta semana</div>
+                <div className="h2">{t('Esta semana')}</div>
                 <div className="small muted">
-                  {goal > 0 ? (left > 0 ? `Te ${left === 1 ? 'falta 1 día' : `faltan ${left} días`}` : '¡Objetivo cumplido!') : done === 0 ? 'Aún no has ido' : '¡Sigue así!'}
+                  {goal > 0 ? (left > 0 ? tp(left, 'Te falta 1 día', 'Te faltan {n} días') : t('¡Objetivo cumplido!')) : t(done === 0 ? 'Aún no has ido' : '¡Sigue así!')}
                 </div>
                 <div className="week-dots">
                   {weekDates.map((wd, i) => (
@@ -68,23 +69,23 @@ export default function Home() {
           </div>
 
           <button className={`btn block lg mt ${sum?.trained_today ? '' : 'primary'}`} onClick={() => setDay(today)}>
-            {sum?.trained_today ? <><Check style={{ color: 'var(--accent-text)' }} /> Hoy ya has entrenado</> : <><Bolt /> He ido al gym hoy</>}
+            {sum?.trained_today ? <><Check style={{ color: 'var(--accent-text)' }} /> {t('Hoy ya has entrenado')}</> : <><Bolt /> {t('He ido al gym hoy')}</>}
           </button>
 
           <div className="stats-row mt">
-            <div>{sum ? <Streak value={sum.streak} /> : <b>–</b>}<span>semanas de racha</span></div>
-            <div><b>{sum?.month_days ?? '–'}</b><span>días este mes</span></div>
-            <div><b>{sum?.month_prs ?? '–'}</b><span>PRs este mes</span></div>
+            <div>{sum ? <Streak value={sum.streak} /> : <b>–</b>}<span>{t('semanas de racha')}</span></div>
+            <div><b>{sum?.month_days ?? '–'}</b><span>{t('días este mes')}</span></div>
+            <div><b>{sum?.month_prs ?? '–'}</b><span>{t('PRs este mes')}</span></div>
           </div>
         </div>
 
         <div className="section">
           <div className="between" style={{ margin: '0 2px 10px' }}>
-            <div className="h2">Últimas marcas</div>
-            <a className="link" href="#/ejercicios">Ver todo</a>
+            <div className="h2">{t('Últimas marcas')}</div>
+            <a className="link" href="#/ejercicios">{t('Ver todo')}</a>
           </div>
           {recent && recent.records.length === 0 && (
-            <div className="card empty">Aún no hay marcas.<br />Añade ejercicios o importa tu bloc desde <a className="link" href="#/perfil">Ajustes</a>.</div>
+            <div className="card empty">{t('Aún no hay marcas.')}<br />{t('Añade ejercicios o importa tu bloc desde')} <a className="link" href="#/perfil">{t('Ajustes')}</a>.</div>
           )}
           {recent && recent.records.length > 0 && (
             <div className="list">

@@ -1,12 +1,17 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
 import { api } from './api.js';
 import { applyAppearance } from './theme.js';
+import { getLang, setLang } from './i18n.js';
 
 const Ctx = createContext(null);
 
 export function StoreProvider({ children }) {
   const [user, setUserState] = useState(undefined); // undefined = cargando, null = sin sesión
-  const setUser = useCallback((u) => { setUserState(u); if (u) applyAppearance(u.theme, u.accent); }, []);
+  const [lang, setLangState] = useState(getLang);
+  const setUser = useCallback((u) => {
+    setUserState(u);
+    if (u) { applyAppearance(u.theme, u.accent); setLangState(setLang(u.lang || 'auto')); }
+  }, []);
   const [groups, setGroups] = useState([]);
   const [exercises, setExercises] = useState([]);
   const [version, setVersion] = useState(0); // se incrementa cuando cambian datos
@@ -48,10 +53,10 @@ export function StoreProvider({ children }) {
   const groupById = useMemo(() => new Map(groups.map((g) => [g.id, g])), [groups]);
   const exerciseById = useMemo(() => new Map(exercises.map((e) => [e.id, e])), [exercises]);
 
-  const value = { user, setUser, groups, exercises, groupById, exerciseById, refresh, version, toast, login, logout };
+  const value = { lang, user, setUser, groups, exercises, groupById, exerciseById, refresh, version, toast, login, logout };
   return (
     <Ctx.Provider value={value}>
-      {children}
+      <div key={lang} style={{ display: 'contents' }}>{children}</div>
       <div className="toasts">
         {toasts.map((t) => <div key={t.id} className={`toast ${t.kind}`}>{t.text}</div>)}
       </div>

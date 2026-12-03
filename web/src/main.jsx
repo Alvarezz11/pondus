@@ -9,8 +9,10 @@ import '@fontsource/barlow-condensed/latin-800.css';
 import './styles.css';
 import App from './App.jsx';
 import { loadCachedAppearance } from './theme.js';
+import { loadCachedLang } from './i18n.js';
 
 loadCachedAppearance();
+loadCachedLang();
 import { StoreProvider } from './store.jsx';
 import ErrorBoundary from './components/ErrorBoundary.jsx';
 

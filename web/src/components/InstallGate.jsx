@@ -1,5 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Logo, Download } from './Icons.jsx';
+import { t } from '../i18n.js';
+import Rich from './Rich.jsx';
 import { APP_NAME } from '../config.js';
 
 export const isStandalone = () => window.matchMedia?.('(display-mode: standalone)').matches || window.navigator.standalone === true;
@@ -45,28 +47,28 @@ export default function InstallGate() {
     <div className="login">
       <div className="logo"><Logo /></div>
       <div className="brand">{APP_NAME}</div>
-      <div className="muted" style={{ marginTop: 8, marginBottom: 8, fontSize: 17 }}>Instala la app en tu móvil para empezar.</div>
+      <div className="muted" style={{ marginTop: 8, marginBottom: 8, fontSize: 17 }}>{t('Instala la app en tu móvil para empezar.')}</div>
 
       {inAppBrowser() ? (
         <div className="card mt">
-          Estás dentro de otra app. Abre <b>{location.host}</b> en {ios ? <b>Safari</b> : <b>Chrome</b>} para poder instalarla.
+          <Rich s="Estás dentro de otra app. Abre **{host}** en **{browser}** para poder instalarla." host={location.host} browser={ios ? 'Safari' : 'Chrome'} />
         </div>
       ) : ios ? (
         <div className="card mt">
-          {!isSafariIOS() && <div className="small" style={{ marginBottom: 6, color: 'var(--danger)' }}>En iPhone solo se puede instalar desde <b>Safari</b>.</div>}
-          <Step n="1">Pulsa <b>Compartir</b> <ShareIcon /> en la barra de Safari.</Step>
-          <Step n="2">Baja y elige <b>Añadir a pantalla de inicio</b>.</Step>
-          <Step n="3">Pulsa <b>Añadir</b> y abre Pondus desde su icono.</Step>
+          {!isSafariIOS() && <div className="small" style={{ marginBottom: 6, color: 'var(--danger)' }}><Rich s="En iPhone solo se puede instalar desde **Safari**." /></div>}
+          <Step n="1"><Rich s="Pulsa **Compartir** {icon} en la barra de Safari." icon={<ShareIcon />} /></Step>
+          <Step n="2"><Rich s="Baja y elige **Añadir a pantalla de inicio**." /></Step>
+          <Step n="3"><Rich s="Pulsa **Añadir** y abre Pondus desde su icono." /></Step>
         </div>
       ) : canPrompt ? (
         <button className="btn primary block lg mt" onClick={async () => { deferredPrompt.prompt(); await deferredPrompt.userChoice; deferredPrompt = null; setCanPrompt(false); }}>
-          <Download /> Instalar Pondus
+          <Download /> {t('Instalar Pondus')}
         </button>
       ) : (
         <div className="card mt">
-          <Step n="1">Abre el menú <b>⋮</b> de Chrome.</Step>
-          <Step n="2">Pulsa <b>Instalar app</b> (o <b>Añadir a pantalla de inicio</b>).</Step>
-          <Step n="3">Abre Pondus desde su icono.</Step>
+          <Step n="1"><Rich s="Abre el menú **⋮** de Chrome." /></Step>
+          <Step n="2"><Rich s="Pulsa **Instalar app** (o **Añadir a pantalla de inicio**)." /></Step>
+          <Step n="3">{t('Abre Pondus desde su icono.')}</Step>
         </div>
       )}
 

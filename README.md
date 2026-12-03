@@ -6,7 +6,7 @@
 
 **Your gym records, your training calendar and your progress. Self-hosted.**
 
-![Pondus on mobile](docs/screenshots/banner.png)
+![Pondus on mobile](docs/screenshots/en/banner.png)
 
 ![Node.js](https://img.shields.io/badge/Node.js-22-339933?logo=node.js&logoColor=white)
 ![React](https://img.shields.io/badge/React-19-61DAFB?logo=react&logoColor=black)
@@ -18,8 +18,6 @@
 
 Pondus replaces the classic gym notebook (`Bench press - 70 kg x 8`) with a web app you install on your phone. It keeps your **personal record** for every exercise, tracks the **days you train** and turns everything into **progress statistics**. It runs on a Raspberry Pi with a single `docker compose up`.
 
-> The app interface is currently in Spanish.
-
 ## Features
 
 - **Records notebook:** exercises grouped by muscle group, each with its PR (`70 kg × 8`), equipment type (barbell, dumbbells, cable, machine…) and full history. New marks are appended, never overwritten.
@@ -30,11 +28,12 @@ Pondus replaces the classic gym notebook (`Bench press - 70 kg x 8`) with a web 
 - **Importer:** paste your notes as they are and Pondus recognises groups, exercises and records, with a preview.
 - **Multi-user:** everyone has their own account and only sees their own data. A single administrator can open or close sign-ups.
 - **Installable (PWA):** on a phone it installs from the browser and opens full screen, even offline. On desktop it has its own layout with a sidebar.
+- **Bilingual:** English and Spanish, following the device language or chosen in Settings.
 - **Customisable:** light, dark or automatic theme and 5 accent colours.
 - **Export** of all your data as JSON.
 
 <p align="center">
-  <img src="docs/screenshots/escritorio.png" alt="Desktop layout" width="860">
+  <img src="docs/screenshots/en/desktop.png" alt="Desktop layout" width="860">
 </p>
 
 ## Stack
@@ -109,6 +108,7 @@ cd web && npm install && npm run dev      # frontend on :5173 (proxies /api → 
     ├── App.jsx      Shell and router (sidebar on desktop, bottom bar on mobile)
     ├── pages/       Home, Exercises, Detail, Calendar, Statistics, Settings, Login
     ├── components/  Logging sheets, SVG charts, install screen…
+    ├── i18n.js      Translations (English / Spanish)
     ├── theme.js     Themes and accent colours
     └── styles.css   Design system
 ```

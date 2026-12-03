@@ -6,13 +6,14 @@ import { ChevronLeft, Clock, Dumbbell, Note, Plus, Search, Trash, X } from './Ic
 import { api } from '../api.js';
 import { useStore } from '../store.jsx';
 import { cap, compareMarks, equipmentLabel, fmtDateLong, fmtKg, groupColor, norm, parseNum, todayStr } from '../utils.js';
+import { t } from '../i18n.js';
 
 /** Cabecera de un bloque opcional con botón para quitarlo */
 function OptionalHead({ icon: Icon, title, onRemove }) {
   return (
     <div className="between" style={{ marginBottom: 8 }}>
-      <span className="label" style={{ display: "flex", alignItems: "center", gap: 6, margin: 0 }}><Icon style={{ width: 15, height: 15 }} />{title}</span>
-      <button type="button" className="row small muted" style={{ gap: 4 }} onClick={onRemove}><X style={{ width: 14, height: 14 }} />Quitar</button>
+      <span className="label" style={{ display: "flex", alignItems: "center", gap: 6, margin: 0 }}><Icon style={{ width: 15, height: 15 }} />{t(title)}</span>
+      <button type="button" className="row small muted" style={{ gap: 4 }} onClick={onRemove}><X style={{ width: 14, height: 14 }} />{t('Quitar')}</button>
     </div>
   );
 }
@@ -75,7 +76,7 @@ export default function DaySheet({ open, onClose, date }) {
   };
   const removeBlock = (bi) => { touch(); setBlocks((b) => b.filter((_, i) => i !== bi)); };
   const removeSession = () => {
-    if ((blocks ?? []).some((b) => b.sets.some((s) => s.weight || s.reps)) && !confirm('¿Quitar la sesión completa? Se borrarán las series de este día.')) return;
+    if ((blocks ?? []).some((b) => b.sets.some((s) => s.weight || s.reps)) && !confirm(t('¿Quitar la sesión completa? Se borrarán las series de este día.'))) return;
     touch(); setBlocks(null);
   };
 
@@ -84,9 +85,9 @@ export default function DaySheet({ open, onClose, date }) {
     try {
       if (!attended) {
         if (existing) {
-          if (!confirm('¿Quitar este día del calendario?')) { setBusy(false); return; }
+          if (!confirm(t('¿Quitar este día del calendario?'))) { setBusy(false); return; }
           await api.del(`/workouts/${date}`);
-          toast('Día quitado');
+          toast(t('Día quitado'));
         }
       } else {
         const body = { notes: notes ?? '', duration_min: duration === null || duration === '' ? null : Number(duration), group_ids: groupIds };
@@ -97,10 +98,10 @@ export default function DaySheet({ open, onClose, date }) {
         const res = await api.put(`/workouts/${date}`, body);
         if (res.newPRs?.length) {
           for (const p of res.newPRs) {
-            const val = p.weight > 0 ? `${fmtKg(p.weight)} kg × ${p.reps}` : `${p.reps} reps`;
-            toast(`🔥 ¡Nuevo PR! ${p.exercise_name} · ${val}`, 'pr', 4200);
+            const val = p.weight > 0 ? `${fmtKg(p.weight)} kg × ${p.reps}` : `${p.reps} ${t('reps')}`;
+            toast(`🔥 ${t('¡Nuevo PR!')} ${p.exercise_name} · ${val}`, 'pr', 4200);
           }
-        } else toast(existing ? 'Guardado' : '💪 ¡Día apuntado!');
+        } else toast(existing ? t('Guardado') : `💪 ${t('¡Día apuntado!')}`);
       }
       await refresh();
       onClose();
@@ -111,8 +112,8 @@ export default function DaySheet({ open, onClose, date }) {
 
   if (picking) {
     return (
-      <Sheet open={open} onClose={() => setPicking(false)} title="Elegir ejercicio" eyebrow={title}
-        headRight={<button className="icon-btn plain" onClick={() => setPicking(false)} aria-label="Volver"><ChevronLeft /></button>}>
+      <Sheet open={open} onClose={() => setPicking(false)} title={t('Elegir ejercicio')} eyebrow={title}
+        headRight={<button className="icon-btn plain" onClick={() => setPicking(false)} aria-label={t('Volver')}><ChevronLeft /></button>}>
         <ExercisePicker exercises={exercises} groupById={groupById} exclude={(blocks ?? []).map((b) => b.exercise_id)} onPick={addExercise} />
       </Sheet>
     );
@@ -125,25 +126,25 @@ export default function DaySheet({ open, onClose, date }) {
   ].filter(Boolean);
 
   return (
-    <Sheet open={open} onClose={onClose} eyebrow={date === todayStr() ? 'Hoy' : 'Registro del día'} title={title}
+    <Sheet open={open} onClose={onClose} eyebrow={t(date === todayStr() ? 'Hoy' : 'Registro del día')} title={title}
       footer={!future && !loading && (
         <button className={`btn block lg ${attended ? 'primary' : 'danger'}`} onClick={save} disabled={busy}>
-          {!attended ? (existing ? 'Quitar del calendario' : 'Cerrar') : 'Guardar'}
+          {t(!attended ? (existing ? 'Quitar del calendario' : 'Cerrar') : 'Guardar')}
         </button>
       )}>
       {loading ? <div className="spinner" /> : future ? (
-        <div className="empty">Este día todavía no ha llegado.</div>
+        <div className="empty">{t('Este día todavía no ha llegado.')}</div>
       ) : (
         <>
           <button className="card between" style={{ width: '100%', marginBottom: 18, textAlign: 'left', padding: '14px 16px' }} onClick={() => setAttended((a) => !a)}>
-            <span style={{ fontWeight: 600 }}>Fui al gym</span>
+            <span style={{ fontWeight: 600 }}>{t('Fui al gym')}</span>
             <span className={`switch ${attended ? 'on' : ''}`} />
           </button>
 
           {attended && (
             <>
               <div className="field">
-                <label>¿Qué entrenaste?</label>
+                <label>{t('¿Qué entrenaste?')}</label>
                 <div className="chips wrap">
                   {groups.map((g) => {
                     const on = groupIds.includes(g.id);
@@ -167,7 +168,7 @@ export default function DaySheet({ open, onClose, date }) {
               {notes !== null && (
                 <div className="field">
                   <OptionalHead icon={Note} title="Nota" onRemove={() => setNotes(null)} />
-                  <textarea value={notes} onChange={(e) => setNotes(e.target.value)} placeholder="¿Cómo fue?" maxLength={1000} style={{ minHeight: 60 }} autoFocus />
+                  <textarea value={notes} onChange={(e) => setNotes(e.target.value)} placeholder={t('¿Cómo fue?')} maxLength={1000} style={{ minHeight: 60 }} autoFocus />
                 </div>
               )}
 
@@ -183,30 +184,30 @@ export default function DaySheet({ open, onClose, date }) {
                           <div className="row grow" style={{ gap: 8 }}>
                             <span className="dot" style={{ background: groupColor(g) }} />
                             <div className="grow">
-                              <div style={{ fontWeight: 600 }} className="ellipsis">{ex?.name ?? 'Ejercicio'}</div>
-                              {ex?.pr && <div className="small dim">PR {ex.pr.weight > 0 ? `${fmtKg(ex.pr.weight)} kg × ${ex.pr.reps}` : `${ex.pr.reps} reps`}</div>}
+                              <div style={{ fontWeight: 600 }} className="ellipsis">{ex?.name ?? t('Ejercicio')}</div>
+                              {ex?.pr && <div className="small dim">PR {ex.pr.weight > 0 ? `${fmtKg(ex.pr.weight)} kg × ${ex.pr.reps}` : `${ex.pr.reps} ${t('reps')}`}</div>}
                             </div>
                           </div>
                           <button className="btn sm ghost" style={{ color: 'var(--danger)' }} onClick={() => removeBlock(bi)}><Trash style={{ width: 16, height: 16 }} /></button>
                         </div>
-                        <div className="set-head"><span>#</span><span>kg</span><span>reps</span><span /></div>
+                        <div className="set-head"><span>#</span><span>kg</span><span>{t('reps')}</span><span /></div>
                         {b.sets.map((s, si) => {
                           const w = parseNum(s.weight), r = parseNum(s.reps);
                           const isPR = (w > 0 || r > 0) && compareMarks({ weight: w, reps: r }, ex?.pr) > 0;
                           return (
                             <div className={`set-row ${isPR ? 'pr' : ''}`} key={si}>
                               <span className="i">{isPR ? '🔥' : si + 1}</span>
-                              <input inputMode="decimal" value={s.weight} placeholder={ex?.pr?.weight > 0 ? fmtKg(ex.pr.weight) : '0'} onChange={(e) => updateSet(bi, si, 'weight', e.target.value)} aria-label="Peso" />
-                              <input inputMode="numeric" value={s.reps} placeholder={ex?.pr ? String(ex.pr.reps) : '0'} onChange={(e) => updateSet(bi, si, 'reps', e.target.value)} aria-label="Repeticiones" />
-                              <button className="del" onClick={() => removeSet(bi, si)} aria-label="Quitar serie"><X /></button>
+                              <input inputMode="decimal" value={s.weight} placeholder={ex?.pr?.weight > 0 ? fmtKg(ex.pr.weight) : '0'} onChange={(e) => updateSet(bi, si, 'weight', e.target.value)} aria-label={t('Peso')} />
+                              <input inputMode="numeric" value={s.reps} placeholder={ex?.pr ? String(ex.pr.reps) : '0'} onChange={(e) => updateSet(bi, si, 'reps', e.target.value)} aria-label={t('Repeticiones')} />
+                              <button className="del" onClick={() => removeSet(bi, si)} aria-label={t('Quitar serie')}><X /></button>
                             </div>
                           );
                         })}
-                        <button className="link" style={{ marginTop: 8 }} onClick={() => addSet(bi)}>+ Serie</button>
+                        <button className="link" style={{ marginTop: 8 }} onClick={() => addSet(bi)}>+ {t('Serie')}</button>
                       </div>
                     );
                   })}
-                  <button className="btn block" onClick={() => setPicking(true)}><Plus /> Añadir ejercicio</button>
+                  <button className="btn block" onClick={() => setPicking(true)}><Plus /> {t('Añadir ejercicio')}</button>
                 </div>
               )}
 
@@ -214,7 +215,7 @@ export default function DaySheet({ open, onClose, date }) {
                 <div className="chips wrap" style={{ marginTop: 4 }}>
                   {optionals.map((o) => {
                     const Icon = o.icon;
-                    return <button key={o.key} type="button" className="chip" style={{ borderStyle: 'dashed', borderColor: 'var(--surface-3)' }} onClick={o.on}><Plus style={{ width: 14, height: 14 }} />{o.label}</button>;
+                    return <button key={o.key} type="button" className="chip" style={{ borderStyle: 'dashed', borderColor: 'var(--surface-3)' }} onClick={o.on}><Plus style={{ width: 14, height: 14 }} />{t(o.label)}</button>;
                   })}
                 </div>
               )}
@@ -234,8 +235,8 @@ function ExercisePicker({ exercises, groupById, exclude, onPick }) {
   [exercises, exclude, q, groupById]);
   return (
     <>
-      <div className="search" style={{ marginBottom: 8 }}><Search /><input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Buscar ejercicio…" /></div>
-      {list.length === 0 && <div className="empty">No hay ejercicios. Créalos primero en Ejercicios.</div>}
+      <div className="search" style={{ marginBottom: 8 }}><Search /><input value={q} onChange={(e) => setQ(e.target.value)} placeholder={t('Buscar ejercicio…')} /></div>
+      {list.length === 0 && <div className="empty">{t('No hay ejercicios. Créalos primero en Ejercicios.')}</div>}
       {list.map((e) => {
         const g = groupById.get(e.group_id);
         return (
@@ -243,7 +244,7 @@ function ExercisePicker({ exercises, groupById, exclude, onPick }) {
             <span className="dot" style={{ background: groupColor(g) }} />
             <div className="grow">
               <div style={{ fontWeight: 600 }}>{e.name}</div>
-              <div className="small dim">{[g?.name ?? 'Sin grupo', equipmentLabel(e.equipment)].filter(Boolean).join(' · ')}</div>
+              <div className="small dim">{[g?.name ?? t('Sin grupo'), equipmentLabel(e.equipment)].filter(Boolean).join(' · ')}</div>
             </div>
             {e.pr && <Mark weight={e.pr.weight} reps={e.pr.reps} style={{ fontSize: 18 }} />}
           </button>

@@ -7,7 +7,7 @@ import crypto from 'node:crypto';
 import path from 'node:path';
 import fs from 'node:fs';
 import { fileURLToPath } from 'node:url';
-import { db, compareMarks, e1rm, bestRecord, createDefaultGroups, cleanupTokens, THEMES, ACCENTS, EQUIPMENT, getSetting, setSetting } from './db.js';
+import { db, compareMarks, e1rm, bestRecord, createDefaultGroups, cleanupTokens, THEMES, ACCENTS, EQUIPMENT, LANGS, getSetting, setSetting } from './db.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const PORT = Number(process.env.PORT || 8080);
@@ -96,7 +96,7 @@ function normName(s) { return String(s).normalize('NFD').replace(/[\u0300-\u036f
 
 function publicUser(u) {
   return { id: u.id, username: u.username, display_name: u.display_name, is_admin: !!u.is_admin, weekly_goal: u.weekly_goal,
-    theme: u.theme, accent: u.accent, google: !!u.google_sub, email: u.email || null, created_at: u.created_at };
+    theme: u.theme, accent: u.accent, lang: u.lang || 'auto', google: !!u.google_sub, email: u.email || null, created_at: u.created_at };
 }
 
 // ---------- limitación de peticiones (en memoria) ----------
@@ -170,6 +170,7 @@ function validPassword(pw) {
   if (Buffer.byteLength(p) > PW_MAX) throw bad('La contraseña es demasiado larga');
   return p;
 }
+const reqLang = (req) => (/^en/i.test(req.get('X-Lang') || '') ? 'en' : 'es');
 const signupOpen = () => getSetting('allow_signup', '1') === '1';
 const DUMMY_HASH = bcrypt.hashSync('pondus-dummy-password', 12);
 function adminOnly(req, _res, next) {
@@ -215,7 +216,7 @@ async function verifyGoogle(credential) {
   if (!payload?.sub || !payload.email_verified) throw new HttpError(401, 'Cuenta de Google no verificada');
   return payload;
 }
-function googleUser(payload) {
+function googleUser(payload, lang = 'es') {
   let u = db.prepare('SELECT * FROM users WHERE google_sub = ?').get(payload.sub);
   if (u) return u;
   const n = db.prepare('SELECT COUNT(*) AS n FROM users').get().n;
@@ -223,7 +224,7 @@ function googleUser(payload) {
   const base = (payload.email.split('@')[0] || 'usuario').replace(/[^\w.\-]/g, '').slice(0, 24) || 'usuario';
   let username = base.length >= 3 ? base : `${base}usr`, i = 1;
   while (db.prepare('SELECT 1 FROM users WHERE username = ?').get(username)) username = `${base}${++i}`;
-  return createUser({ username, display: str(payload.given_name || payload.name, 60) || username, google_sub: payload.sub, email: payload.email });
+  return createUser({ username, display: str(payload.given_name || payload.name, 60) || username, google_sub: payload.sub, email: payload.email, lang });
 }
 // Google devuelve al usuario con un POST de formulario (modo redirección, el que funciona en la app instalada).
 // Protección CSRF propia de Google: el token g_csrf_token debe coincidir en cookie y formulario.
@@ -233,7 +234,7 @@ api.post('/auth/google/redirect', rateLimit('google', 30, 15 * 60e3), express.ur
     const c = req.cookies?.g_csrf_token, b = req.body?.g_csrf_token;
     if (!c || !b || c !== b) return fail('csrf');
     const payload = await verifyGoogle(req.body.credential);
-    const u = googleUser(payload);
+    const u = googleUser(payload, /^en/i.test(req.get('Accept-Language') || '') ? 'en' : 'es');
     cleanupTokens();
     issueToken(req, res, u.id);
     res.redirect(303, '/#/');
@@ -250,12 +251,12 @@ api.get('/auth/status', (_req, res) => {
   res.json({ needsSetup: n === 0, allowSignup: n === 0 || signupOpen(), googleClientId: GOOGLE_CLIENT_ID || null });
 });
 
-function createUser({ username, display, password, google_sub = null, email = null }) {
+function createUser({ username, display, password, google_sub = null, email = null, lang = 'es' }) {
   const first = db.prepare('SELECT COUNT(*) AS n FROM users').get().n === 0;
   const hash = bcrypt.hashSync(password ?? crypto.randomBytes(32).toString('hex'), 12);
   const info = db.prepare(`INSERT INTO users (username, display_name, password_hash, is_admin, weekly_goal, google_sub, email)
                            VALUES (?, ?, ?, ?, 0, ?, ?)`).run(username, display, hash, first ? 1 : 0, google_sub, email);
-  createDefaultGroups(info.lastInsertRowid);
+  createDefaultGroups(info.lastInsertRowid, lang);
   return db.prepare('SELECT * FROM users WHERE id = ?').get(info.lastInsertRowid);
 }
 
@@ -267,7 +268,7 @@ api.post('/auth/register', rateLimit('register', 10, 60 * 60e3), (req, res) => {
   if (!/^[\w.\-]{3,30}$/.test(username)) throw bad('Usuario no válido: 3–30 caracteres (letras, números, . _ -)');
   const password = validPassword(req.body.password);
   if (db.prepare('SELECT 1 FROM users WHERE username = ?').get(username)) throw bad('Ese usuario ya existe');
-  const u = createUser({ username, display, password });
+  const u = createUser({ username, display, password, lang: reqLang(req) });
   issueToken(req, res, u.id);
   res.json({ user: publicUser(u) });
 });
@@ -307,7 +308,8 @@ api.patch('/me', (req, res) => {
   const goal = req.body.weekly_goal !== undefined ? Math.min(7, Math.max(0, int(req.body.weekly_goal, u.weekly_goal))) : u.weekly_goal;
   const theme = THEMES.includes(req.body.theme) ? req.body.theme : u.theme;
   const accent = ACCENTS.includes(req.body.accent) ? req.body.accent : u.accent;
-  db.prepare('UPDATE users SET display_name = ?, weekly_goal = ?, theme = ?, accent = ? WHERE id = ?').run(display, goal, theme, accent, u.id);
+  const lang = LANGS.includes(req.body.lang) ? req.body.lang : (u.lang || 'auto');
+  db.prepare('UPDATE users SET display_name = ?, weekly_goal = ?, theme = ?, accent = ?, lang = ? WHERE id = ?').run(display, goal, theme, accent, lang, u.id);
   res.json({ user: publicUser(db.prepare('SELECT * FROM users WHERE id = ?').get(u.id)) });
 });
 
@@ -797,7 +799,7 @@ api.post('/import', (req, res) => {
       }
       const prev = bestRecord(db.prepare('SELECT * FROM records WHERE exercise_id = ?').all(ex.id));
       if (compareMarks(it, prev) > 0) {
-        insertRecord(uid, ex.id, { date, weight: it.weight, reps: it.reps, note: 'Importado del bloc' });
+        insertRecord(uid, ex.id, { date, weight: it.weight, reps: it.reps, note: reqLang(req) === 'en' ? 'Imported from notes' : 'Importado del bloc' });
         stats.records++;
       } else stats.skipped++;
     }

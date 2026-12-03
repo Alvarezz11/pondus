@@ -1,3 +1,5 @@
+import { getLang, t } from './i18n.js';
+
 export class ApiError extends Error {
   constructor(status, message) { super(message); this.status = status; }
 }
@@ -11,13 +13,13 @@ async function request(method, url, body) {
       signal: ctrl.signal,
       method,
       credentials: 'same-origin',
-      headers: body !== undefined ? { 'Content-Type': 'application/json', 'X-Pondus': '1' } : { 'X-Pondus': '1' },
+      headers: body !== undefined ? { 'Content-Type': 'application/json', 'X-Pondus': '1', 'X-Lang': getLang() } : { 'X-Pondus': '1', 'X-Lang': getLang() },
       body: body !== undefined ? JSON.stringify(body) : undefined,
     });
   } catch (e) {
-    throw new ApiError(0, e?.name === 'AbortError'
+    throw new ApiError(0, t(e?.name === 'AbortError'
       ? 'El servidor ha tardado demasiado en responder. Inténtalo de nuevo.'
-      : 'Sin conexión con el servidor. Revisa tu conexión a Internet.');
+      : 'Sin conexión con el servidor. Revisa tu conexión a Internet.'));
   } finally {
     clearTimeout(timer);
   }
@@ -25,7 +27,7 @@ async function request(method, url, body) {
   try { data = await res.json(); } catch { /* vacío */ }
   if (!res.ok) {
     if (res.status === 401 && !url.startsWith('/auth/')) window.dispatchEvent(new Event('pondus:unauthorized'));
-    throw new ApiError(res.status, data?.error || `Error ${res.status}`);
+    throw new ApiError(res.status, data?.error ? t(data.error) : `Error ${res.status}`);
   }
   return data;
 }
