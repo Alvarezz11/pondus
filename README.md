@@ -109,6 +109,10 @@ cd web && npm install && npm run dev      # frontend en :5173 (proxy /api → :8
     └── styles.css   Sistema de diseño
 ```
 
+## Cómo se ha hecho
+
+Pondus lo he ideado, diseñado y desplegado yo, desarrollándolo junto a [Claude](https://claude.ai) (Anthropic) como asistente de IA. Lo he usado para programar el frontend y el backend, iterar el diseño de la interfaz, endurecer la seguridad y preparar el despliegue en Docker y Cloudflare. Las decisiones de producto, las pruebas reales y la puesta en marcha en mi Raspberry Pi son mías.
+
 ## Licencia
 
 [MIT](LICENSE) © Iker Álvarez Caballero
