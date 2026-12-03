@@ -2,10 +2,10 @@ import { useEffect, useMemo, useState } from 'react';
 import Sheet from './Sheet.jsx';
 import Stepper from './Stepper.jsx';
 import Mark from './Mark.jsx';
-import { ChevronLeft, Clock, Dumbbell, Note, Plus, Search, Trash, X } from './Icons.jsx';
+import { ChevronLeft, Clock, Dumbbell, Note, Plus, Repeat, Search, Trash, X } from './Icons.jsx';
 import { api } from '../api.js';
 import { useStore } from '../store.jsx';
-import { cap, compareMarks, equipmentLabel, fmtDateLong, fmtKg, groupColor, norm, parseNum, todayStr } from '../utils.js';
+import { cap, compareMarks, equipmentLabel, fmtDateLong, fmtDateShort, fmtKg, groupColor, norm, parseNum, todayStr } from '../utils.js';
 import { t } from '../i18n.js';
 
 /** Cabecera de un bloque opcional con botón para quitarlo */
@@ -31,6 +31,7 @@ export default function DaySheet({ open, onClose, date }) {
   const [sessionTouched, setSessionTouched] = useState(false);
   const [picking, setPicking] = useState(false);
   const [busy, setBusy] = useState(false);
+  const [last, setLast] = useState(null);         // último entreno de esos grupos, para repetirlo
   const future = date > todayStr();
 
   useEffect(() => {
@@ -52,6 +53,33 @@ export default function DaySheet({ open, onClose, date }) {
       } else setBlocks(null);
     }).catch((e) => toast(e.message, 'error')).finally(() => setLoading(false));
   }, [open, date, toast]);
+
+  // "Repetir última sesión": con la sesión vacía, busca el último entreno con series de los grupos marcados
+  const sessionEmpty = attended && Array.isArray(blocks) && blocks.length === 0;
+  const groupKey = [...groupIds].sort((a, b) => a - b).join(',');
+  useEffect(() => {
+    if (!open || !sessionEmpty || !groupKey) { setLast(null); return undefined; }
+    let alive = true;
+    api.get(`/workouts/last?groups=${groupKey}&before=${date}`)
+      .then(({ workout }) => { if (alive) setLast(workout); })
+      .catch(() => { if (alive) setLast(null); });
+    return () => { alive = false; };
+  }, [open, sessionEmpty, groupKey, date]);
+
+  // Sus ejercicios de los grupos marcados; los valores de entonces van como placeholder (hw/hr), no como dato
+  const lastBlocks = useMemo(() => {
+    if (!last) return [];
+    const map = new Map();
+    for (const s of last.sets) {
+      const ex = exerciseById.get(s.exercise_id);
+      if (!ex || ex.archived || (ex.group_id && !groupIds.includes(ex.group_id))) continue;
+      if (!map.has(ex.id)) map.set(ex.id, { exercise_id: ex.id, sets: [] });
+      map.get(ex.id).sets.push({ weight: '', reps: '', hw: s.weight > 0 ? fmtKg(s.weight) : '0', hr: String(s.reps || 0) });
+    }
+    return [...map.values()];
+  }, [last, exerciseById, groupIds]);
+  const lastLabel = groups.filter((g) => groupIds.includes(g.id) && last?.group_ids.includes(g.id)).map((g) => g.name).join(' + ');
+  const repeatLast = () => { touch(); setBlocks(lastBlocks); };
 
   const toggleGroup = (id) => setGroupIds((g) => (g.includes(id) ? g.filter((x) => x !== id) : [...g, id]));
   const touch = () => setSessionTouched(true);
@@ -175,6 +203,12 @@ export default function DaySheet({ open, onClose, date }) {
               {blocks !== null && (
                 <div className="field">
                   <OptionalHead icon={Dumbbell} title="Sesión completa" onRemove={removeSession} />
+                  {blocks.length === 0 && lastBlocks.length > 0 && (
+                    <button className="btn block" style={{ marginBottom: 10 }} onClick={repeatLast}>
+                      <Repeat /> <span className="ellipsis">{t('Repetir última sesión de {g}', { g: lastLabel })}</span>
+                      <span className="dim" style={{ fontWeight: 400 }}>· {fmtDateShort(last.date)}</span>
+                    </button>
+                  )}
                   {blocks.map((b, bi) => {
                     const ex = exerciseById.get(b.exercise_id);
                     const g = groupById.get(ex?.group_id);
@@ -197,8 +231,8 @@ export default function DaySheet({ open, onClose, date }) {
                           return (
                             <div className={`set-row ${isPR ? 'pr' : ''}`} key={si}>
                               <span className="i">{isPR ? '🔥' : si + 1}</span>
-                              <input inputMode="decimal" value={s.weight} placeholder={ex?.pr?.weight > 0 ? fmtKg(ex.pr.weight) : '0'} onChange={(e) => updateSet(bi, si, 'weight', e.target.value)} aria-label={t('Peso')} />
-                              <input inputMode="numeric" value={s.reps} placeholder={ex?.pr ? String(ex.pr.reps) : '0'} onChange={(e) => updateSet(bi, si, 'reps', e.target.value)} aria-label={t('Repeticiones')} />
+                              <input inputMode="decimal" value={s.weight} placeholder={s.hw ?? (ex?.pr?.weight > 0 ? fmtKg(ex.pr.weight) : '0')} onChange={(e) => updateSet(bi, si, 'weight', e.target.value)} aria-label={t('Peso')} />
+                              <input inputMode="numeric" value={s.reps} placeholder={s.hr ?? (ex?.pr ? String(ex.pr.reps) : '0')} onChange={(e) => updateSet(bi, si, 'reps', e.target.value)} aria-label={t('Repeticiones')} />
                               <button className="del" onClick={() => removeSet(bi, si)} aria-label={t('Quitar serie')}><X /></button>
                             </div>
                           );

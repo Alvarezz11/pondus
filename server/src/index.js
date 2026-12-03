@@ -545,6 +545,18 @@ api.get('/workouts', (req, res) => {
   res.json({ workouts: rows.map((w) => ({ ...w, group_ids: gq.all(w.id).map((r) => r.group_id) })) });
 });
 
+// Último entreno con series (anterior a `before`) que comparta algún grupo: para "repetir última sesión"
+api.get('/workouts/last', (req, res) => {
+  const groups = [...new Set(String(req.query.groups ?? '').split(',').map((g) => int(g, NaN)).filter(Number.isFinite))].slice(0, 50);
+  if (!groups.length) return res.json({ workout: null });
+  const before = isDate(req.query.before) ? req.query.before : '9999-12-31';
+  const w = db.prepare(`SELECT w.* FROM workouts w WHERE w.user_id = ? AND w.date < ?
+      AND EXISTS (SELECT 1 FROM workout_sets s WHERE s.workout_id = w.id)
+      AND EXISTS (SELECT 1 FROM workout_groups g WHERE g.workout_id = w.id AND g.group_id IN (${groups.map(() => '?').join(',')}))
+      ORDER BY w.date DESC LIMIT 1`).get(req.user.id, before, ...groups);
+  res.json({ workout: workoutFull(w) });
+});
+
 api.get('/workouts/:date', (req, res) => {
   if (!isDate(req.params.date)) throw bad('Fecha no válida');
   const w = db.prepare('SELECT * FROM workouts WHERE user_id = ? AND date = ?').get(req.user.id, req.params.date);
