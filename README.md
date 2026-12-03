@@ -111,10 +111,8 @@ cd web && npm install && npm run dev      # frontend en :5173 (proxy /api → :8
 
 ## Cómo se ha hecho
 
-Pondus lo he ideado, diseñado y desplegado yo, desarrollándolo junto a [Claude](https://claude.ai) (Anthropic) como asistente de IA. Lo he usado para programar el frontend y el backend, iterar el diseño de la interfaz, endurecer la seguridad y preparar el despliegue en Docker y Cloudflare. Las decisiones de producto, las pruebas reales y la puesta en marcha en mi Raspberry Pi son mías.
+Idea, diseño de producto y despliegue propios, con [Claude](https://claude.ai) como asistente de IA durante el desarrollo: código del frontend y del backend, iteraciones de la interfaz, revisión de seguridad y configuración de Docker y Cloudflare.
 
 ## Licencia
 
 [MIT](LICENSE) © Iker Álvarez Caballero
-
-<sub>Desarrollado con la ayuda de <a href="https://claude.ai">Claude</a>.</sub>
