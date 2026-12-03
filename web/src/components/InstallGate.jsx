@@ -49,7 +49,7 @@ export default function InstallGate() {
 
       {inAppBrowser() ? (
         <div className="card mt">
-          Estás dentro de otra app. Abre <b>pondus.bivik.es</b> en {ios ? <b>Safari</b> : <b>Chrome</b>} para poder instalarla.
+          Estás dentro de otra app. Abre <b>{location.host}</b> en {ios ? <b>Safari</b> : <b>Chrome</b>} para poder instalarla.
         </div>
       ) : ios ? (
         <div className="card mt">

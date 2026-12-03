@@ -15,7 +15,7 @@ const WEB_DIR = process.env.WEB_DIR || path.resolve(__dirname, '../../web/dist')
 const COOKIE = 'pondus_token';
 const TOKEN_DAYS = 180;
 const GOOGLE_CLIENT_ID = (process.env.GOOGLE_CLIENT_ID || '').trim();
-// URL pública (p. ej. https://pondus.bivik.es). Si está definida, la app asume que va detrás de Cloudflare.
+// URL pública (p. ej. https://pondus.tudominio.com). Si está definida, la app asume que va detrás de Cloudflare.
 const PUBLIC_URL = (process.env.PUBLIC_URL || '').trim().replace(/\/$/, '');
 const PUBLIC_HOST = PUBLIC_URL ? new URL(PUBLIC_URL).host : null;
 const BEHIND_PROXY = !!PUBLIC_URL || process.env.TRUST_PROXY === '1';
