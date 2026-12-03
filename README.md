@@ -74,6 +74,22 @@ Requirements: Docker with Compose and a domain on Cloudflare.
 All data lives in `./data/pondus.db`, **encrypted with AES-256 (SQLCipher)**. Copying that folder is a full backup, but it is only useful together with `DB_ENCRYPTION_KEY`: keep the key in a password manager, because without it the data cannot be recovered.
 
 <details>
+<summary><b>Automatic backups</b></summary>
+
+`scripts/backup.sh` takes a hot backup without stopping the app and stores it **encrypted** in `~/pondus-backups/pondus-YYYY-MM-DD.db` with `600` permissions. Before keeping it, it checks that it opens with the key and is not in plain text, and then deletes backups older than 14 days. Run it once by hand and then schedule it with `crontab -e`:
+
+```bash
+./scripts/backup.sh
+# crontab -e  →  every day at 4:15
+15 4 * * * /path/to/pondus/scripts/backup.sh
+```
+
+When run from cron, the result of each backup is logged to `~/pondus-backups/backup.log`. Change the folder and the number of days with `PONDUS_BACKUP_DIR` and `PONDUS_BACKUP_DAYS`.
+
+**Restore:** `docker compose down`, copy the chosen backup to `./data/pondus.db`, delete `./data/pondus.db-wal` and `./data/pondus.db-shm` if they exist, and `docker compose up -d`. It only opens with the same `DB_ENCRYPTION_KEY`. Backups on the same disk are lost with it, so also copy them to another disk or to the cloud.
+</details>
+
+<details>
 <summary><b>Sign in with Google (optional)</b></summary>
 
 1. In [Google Cloud Console](https://console.cloud.google.com), create an OAuth client of type *Web application*.

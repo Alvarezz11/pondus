@@ -74,6 +74,22 @@ Requisitos: Docker con Compose y un dominio en Cloudflare.
 Todos los datos viven en `./data/pondus.db`, **cifrada con AES-256 (SQLCipher)**. Copiar esa carpeta es hacer una copia de seguridad completa, pero solo sirve junto con `DB_ENCRYPTION_KEY`: guarda la clave en un gestor de contraseñas, porque sin ella los datos no se pueden recuperar.
 
 <details>
+<summary><b>Copias de seguridad automáticas</b></summary>
+
+`scripts/backup.sh` hace una copia en caliente, sin parar la app, y la guarda **cifrada** en `~/pondus-backups/pondus-AAAA-MM-DD.db` con permisos `600`. Antes de guardarla comprueba que se abre con la clave y que no está en claro, y después borra las copias de más de 14 días. Ejecútalo una vez a mano y luego prográmalo con `crontab -e`:
+
+```bash
+./scripts/backup.sh
+# crontab -e  →  todos los días a las 4:15
+15 4 * * * /ruta/a/pondus/scripts/backup.sh
+```
+
+Cuando se ejecuta desde cron, el resultado de cada copia queda en `~/pondus-backups/backup.log`. La carpeta y los días se cambian con `PONDUS_BACKUP_DIR` y `PONDUS_BACKUP_DAYS`.
+
+**Restaurar:** `docker compose down`, copia la copia elegida a `./data/pondus.db`, borra `./data/pondus.db-wal` y `./data/pondus.db-shm` si existen, y `docker compose up -d`. Solo se abre con la misma `DB_ENCRYPTION_KEY`. Las copias que están en el mismo disco se pierden con él, así que llévalas también a otro disco o a la nube.
+</details>
+
+<details>
 <summary><b>Iniciar sesión con Google (opcional)</b></summary>
 
 1. En [Google Cloud Console](https://console.cloud.google.com), crea un cliente OAuth de tipo *Web application*.
