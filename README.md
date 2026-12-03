@@ -112,3 +112,5 @@ cd web && npm install && npm run dev      # frontend en :5173 (proxy /api → :8
 ## Licencia
 
 [MIT](LICENSE) © Iker Álvarez Caballero
+
+<sub>Desarrollado con la ayuda de <a href="https://claude.ai">Claude</a>.</sub>
