@@ -2,117 +2,121 @@
 
 # Pondus
 
-**Tus récords del gimnasio, tu calendario y tu progreso. Autoalojado.**
+**English** · [Español](README.es.md)
 
-![Pondus en el móvil](docs/screenshots/banner.png)
+**Your gym records, your training calendar and your progress. Self-hosted.**
+
+![Pondus on mobile](docs/screenshots/banner.png)
 
 ![Node.js](https://img.shields.io/badge/Node.js-22-339933?logo=node.js&logoColor=white)
 ![React](https://img.shields.io/badge/React-19-61DAFB?logo=react&logoColor=black)
 ![SQLite](https://img.shields.io/badge/SQLite-003B57?logo=sqlite&logoColor=white)
 ![Docker](https://img.shields.io/badge/Docker-arm64%20%7C%20amd64-2496ED?logo=docker&logoColor=white)
-![Licencia MIT](https://img.shields.io/badge/licencia-MIT-c6ff3d)
+![MIT License](https://img.shields.io/badge/license-MIT-c6ff3d)
 
 </div>
 
-Pondus sustituye al clásico bloc de notas del gimnasio (`Press banca - 70 kg x 8`) por una app web instalable en el móvil. Guarda tu **récord personal** de cada ejercicio, marca los **días que entrenas** y convierte todo en **estadísticas de progreso**. Funciona en una Raspberry Pi con un solo `docker compose up`.
+Pondus replaces the classic gym notebook (`Bench press - 70 kg x 8`) with a web app you install on your phone. It keeps your **personal record** for every exercise, tracks the **days you train** and turns everything into **progress statistics**. It runs on a Raspberry Pi with a single `docker compose up`.
 
-## Funcionalidades
+> The app interface is currently in Spanish.
 
-- **Bloc de récords:** ejercicios agrupados por grupo muscular, con su PR (`70 kg × 8`), tipo de material (barra, mancuernas, polea, máquina…) e historial completo. Cada marca se añade, nunca se sobrescribe.
-- **Detección de PR:** si en una sesión superas tu marca, se guarda sola y te avisa con un 🔥.
-- **1RM estimado** (fórmula de Epley) para comparar marcas con distinto número de repeticiones.
-- **Calendario:** marca los días que vas al gimnasio y qué grupos entrenaste. La duración, las notas y la sesión completa (series × kg × reps) son opcionales.
-- **Estadísticas:** racha de semanas, mapa de calor de constancia, días por semana con objetivo opcional, reparto por grupo muscular y los ejercicios que más han progresado.
-- **Importador:** pega tu bloc de notas tal cual y Pondus reconoce grupos, ejercicios y récords, con vista previa.
-- **Multiusuario:** cada persona tiene su cuenta y solo ve sus datos. Un único administrador puede abrir o cerrar los registros.
-- **Instalable (PWA):** en el móvil se instala desde el navegador y abre a pantalla completa y sin conexión. En el ordenador tiene un diseño propio con menú lateral.
-- **Personalizable:** tema claro, oscuro o automático y 5 colores de acento.
-- **Exportación** de todos tus datos en JSON.
+## Features
+
+- **Records notebook:** exercises grouped by muscle group, each with its PR (`70 kg × 8`), equipment type (barbell, dumbbells, cable, machine…) and full history. New marks are appended, never overwritten.
+- **PR detection:** beat your best set during a session and the new record is saved automatically, with a 🔥 notification.
+- **Estimated 1RM** (Epley formula) to compare sets with different rep counts.
+- **Calendar:** mark the days you go to the gym and which muscle groups you trained. Duration, notes and the full session (sets × kg × reps) are optional.
+- **Statistics:** weekly streak, consistency heatmap, days per week with an optional goal, muscle group split and the exercises that have progressed the most.
+- **Importer:** paste your notes as they are and Pondus recognises groups, exercises and records, with a preview.
+- **Multi-user:** everyone has their own account and only sees their own data. A single administrator can open or close sign-ups.
+- **Installable (PWA):** on a phone it installs from the browser and opens full screen, even offline. On desktop it has its own layout with a sidebar.
+- **Customisable:** light, dark or automatic theme and 5 accent colours.
+- **Export** of all your data as JSON.
 
 <p align="center">
-  <img src="docs/screenshots/escritorio.png" alt="Versión de escritorio" width="860">
+  <img src="docs/screenshots/escritorio.png" alt="Desktop layout" width="860">
 </p>
 
 ## Stack
 
-| Capa | Tecnología |
+| Layer | Technology |
 |---|---|
-| Frontend | React 19 + Vite, sin librerías de UI; gráficas SVG hechas a mano |
+| Frontend | React 19 + Vite, no UI libraries; hand-made SVG charts |
 | Backend | Node.js 22 + Express 5 |
-| Base de datos | SQLite cifrado con SQLCipher (`better-sqlite3-multiple-ciphers`), un único fichero |
-| Autenticación | Contraseñas con bcrypt, sesión con token en cookie `HttpOnly`; Google Sign‑In opcional |
-| Despliegue | Docker multi-stage (arm64/amd64) + Cloudflare Tunnel |
+| Database | SQLite encrypted with SQLCipher (`better-sqlite3-multiple-ciphers`), a single file |
+| Authentication | bcrypt passwords, token session in an `HttpOnly` cookie; optional Google Sign-In |
+| Deployment | Multi-stage Docker (arm64/amd64) + Cloudflare Tunnel |
 
-## Arquitectura
+## Architecture
 
 ```
-Móvil / PC ──HTTPS──▶ Cloudflare ──túnel──▶ cloudflared ──▶ pondus (web + API) ──▶ data/pondus.db
-                                            └────────── Raspberry Pi · Docker ──────────┘
+Phone / PC ──HTTPS──▶ Cloudflare ──tunnel──▶ cloudflared ──▶ pondus (web + API) ──▶ data/pondus.db
+                                             └────────── Raspberry Pi · Docker ──────────┘
 ```
 
-No se abre ningún puerto del router: el contenedor `cloudflared` establece una conexión saliente con Cloudflare, que pone el HTTPS y filtra el tráfico.
+No router ports are opened: the `cloudflared` container makes an outbound connection to Cloudflare, which provides HTTPS and filters traffic.
 
-## Instalación
+## Installation
 
-Requisitos: Docker con Compose y un dominio en Cloudflare.
+Requirements: Docker with Compose and a domain on Cloudflare.
 
-1. **Crea un túnel** en Cloudflare: *Zero Trust → Networks → Tunnels → Create a tunnel (Cloudflared)*. Copia el token y añade una ruta pública (por ejemplo `pondus.tudominio.com`) hacia el servicio `http://pondus:8080`.
-2. **Configura y arranca:**
+1. **Create a tunnel** in Cloudflare: *Zero Trust → Networks → Tunnels → Create a tunnel (Cloudflared)*. Copy the token and add a public route (e.g. `pondus.yourdomain.com`) to the service `http://pondus:8080`.
+2. **Configure and start:**
    ```bash
    git clone https://github.com/Alvarezz11/pondus.git
    cd pondus
-   cp .env.example .env    # pon CLOUDFLARE_TUNNEL_TOKEN y PUBLIC_URL
+   cp .env.example .env    # set CLOUDFLARE_TUNNEL_TOKEN and PUBLIC_URL
    sed -i "s/^DB_ENCRYPTION_KEY=.*/DB_ENCRYPTION_KEY=$(openssl rand -hex 32)/" .env
    chmod 600 .env
    docker compose up -d --build
    ```
-3. Abre tu URL. **La primera cuenta que se registra es la de administrador.**
+3. Open your URL. **The first account to sign up becomes the administrator.**
 
-Todos los datos viven en `./data/pondus.db`, **cifrada con AES-256 (SQLCipher)**. Copiar esa carpeta es hacer una copia de seguridad completa, pero solo sirve junto con `DB_ENCRYPTION_KEY`: guarda la clave en un gestor de contraseñas, porque sin ella los datos no se pueden recuperar.
+All data lives in `./data/pondus.db`, **encrypted with AES-256 (SQLCipher)**. Copying that folder is a full backup, but it is only useful together with `DB_ENCRYPTION_KEY`: keep the key in a password manager, because without it the data cannot be recovered.
 
 <details>
-<summary><b>Iniciar sesión con Google (opcional)</b></summary>
+<summary><b>Sign in with Google (optional)</b></summary>
 
-1. En [Google Cloud Console](https://console.cloud.google.com), crea un cliente OAuth de tipo *Web application*.
-2. En *Authorized JavaScript origins* pon tu URL pública, y en *Authorized redirect URIs* pon `https://TU_URL/api/auth/google/redirect`.
-3. Añade `GOOGLE_CLIENT_ID=...` al `.env` y ejecuta `docker compose up -d`.
+1. In [Google Cloud Console](https://console.cloud.google.com), create an OAuth client of type *Web application*.
+2. Under *Authorized JavaScript origins* add your public URL, and under *Authorized redirect URIs* add `https://YOUR_URL/api/auth/google/redirect`.
+3. Add `GOOGLE_CLIENT_ID=...` to `.env` and run `docker compose up -d`.
 
-Una cuenta existente se vincula desde *Ajustes → Vincular con Google*.
+An existing account can be linked from *Settings → Link with Google*.
 </details>
 
-## Seguridad
+## Security
 
-- **Contraseñas:** bcrypt (coste 12), mínimo 8 caracteres y comparación en tiempo constante.
-- **Sesiones:** token aleatorio de 256 bits en cookie `HttpOnly`/`SameSite`. En la base de datos solo se guarda su hash SHA‑256. Cambiar la contraseña cierra las demás sesiones.
-- **Fuerza bruta:** límites por IP y bloqueo de una cuenta durante 15 minutos tras 5 fallos.
-- **CSRF, XSS y clickjacking:** cabecera propia obligatoria y comprobación de `Origin`, CSP estricta y `frame-ancestors 'none'` (Helmet).
-- **Datos:** consultas SQL parametrizadas, validación y límites en todas las entradas, aislamiento por usuario.
-- **Base de datos cifrada:** SQLCipher (AES-256). Sin la clave, el fichero es ilegible, y una base de datos antigua sin cifrar se cifra automáticamente al arrancar.
-- **Contenedor:** sistema de ficheros de solo lectura, proceso sin root y sin capacidades (`cap_drop: ALL`, `no-new-privileges`), base de datos con permisos `600` y sin puerto de red.
+- **Passwords:** bcrypt (cost 12), minimum 8 characters, constant-time comparison.
+- **Sessions:** random 256-bit token in an `HttpOnly`/`SameSite` cookie. Only its SHA-256 hash is stored in the database. Changing the password signs out every other session.
+- **Brute force:** per-IP rate limits and a 15-minute account lockout after 5 failed attempts.
+- **CSRF, XSS and clickjacking:** mandatory custom header and `Origin` check, strict CSP and `frame-ancestors 'none'` (Helmet).
+- **Data:** parameterised SQL queries, validation and limits on every input, per-user isolation.
+- **Encrypted database:** SQLCipher (AES-256). Without the key the file is unreadable, and an older unencrypted database is encrypted automatically on start-up.
+- **Container:** read-only filesystem, non-root process with no capabilities (`cap_drop: ALL`, `no-new-privileges`), database with `600` permissions and no network port.
 
-## Desarrollo
+## Development
 
 ```bash
-cd server && npm install && npm run dev   # API en :8080
-cd web && npm install && npm run dev      # frontend en :5173 (proxy /api → :8080)
+cd server && npm install && npm run dev   # API on :8080
+cd web && npm install && npm run dev      # frontend on :5173 (proxies /api → :8080)
 ```
 
 ```
 ├── server/src/
-│   ├── index.js     API REST, seguridad y lógica (récords, rachas, importador…)
-│   └── db.js        Esquema SQLite, migraciones y reglas (PR, 1RM)
+│   ├── index.js     REST API, security and logic (records, streaks, importer…)
+│   └── db.js        SQLite schema, migrations, encryption and rules (PR, 1RM)
 └── web/src/
-    ├── App.jsx      Shell y router (menú lateral en escritorio, barra inferior en móvil)
-    ├── pages/       Inicio, Ejercicios, Detalle, Calendario, Estadísticas, Ajustes, Login
-    ├── components/  Hojas de registro, gráficas SVG, pantalla de instalación…
-    ├── theme.js     Temas y colores de acento
-    └── styles.css   Sistema de diseño
+    ├── App.jsx      Shell and router (sidebar on desktop, bottom bar on mobile)
+    ├── pages/       Home, Exercises, Detail, Calendar, Statistics, Settings, Login
+    ├── components/  Logging sheets, SVG charts, install screen…
+    ├── theme.js     Themes and accent colours
+    └── styles.css   Design system
 ```
 
-## Cómo se ha hecho
+## How it was built
 
-Idea, diseño de producto y despliegue propios, con [Claude](https://claude.ai) como asistente de IA durante el desarrollo: código del frontend y del backend, iteraciones de la interfaz, revisión de seguridad y configuración de Docker y Cloudflare.
+Idea, product design and deployment are my own, with [Claude](https://claude.ai) as an AI assistant during development: frontend and backend code, UI iterations, security review and Docker/Cloudflare configuration.
 
-## Licencia
+## License
 
 [MIT](LICENSE) © Iker Álvarez Caballero
