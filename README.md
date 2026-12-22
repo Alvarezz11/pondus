@@ -21,10 +21,11 @@ Pondus replaces the classic gym notebook (`Bench press - 70 kg x 8`) with a web 
 ## Features
 
 - **Records notebook:** exercises grouped by muscle group, each with its PR (`70 kg × 8`), equipment type (barbell, dumbbells, cable, machine…) and full history. New marks are appended, never overwritten.
-- **PR detection:** beat your best set during a session and the new record is saved automatically, with a 🔥 notification.
+- **PR detection:** beat your best set during a session and the new record is saved automatically and you get a notification. The first set of an exercise is the starting point, not a record.
 - **Estimated 1RM** (Epley formula) to compare sets with different rep counts.
 - **Calendar:** mark the days you go to the gym and which muscle groups you trained. Duration, notes and the full session (sets × kg × reps) are optional.
 - **Statistics:** weekly streak, consistency heatmap, days per week with an optional goal, muscle group split and the exercises that have progressed the most.
+- **Tiered achievements:** consistency, workouts, records, strength and best month, computed from your data.
 - **Importer:** paste your notes as they are and Pondus recognises groups, exercises and records, with a preview.
 - **Multi-user:** everyone has their own account and only sees their own data. A single administrator can open or close sign-ups.
 - **Installable (PWA):** on a phone it installs from the browser and opens full screen, even offline. On desktop it has its own layout with a sidebar.

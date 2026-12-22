@@ -11,6 +11,8 @@ import ExerciseDetail from './pages/ExerciseDetail.jsx';
 import CalendarPage from './pages/CalendarPage.jsx';
 import Stats from './pages/Stats.jsx';
 import Profile from './pages/Profile.jsx';
+import Logros from './pages/Logros.jsx';
+import GymPrompt from './components/GymPrompt.jsx';
 
 function useHashRoute() {
   const get = () => (location.hash.replace(/^#/, '') || '/').split('?')[0];
@@ -47,6 +49,7 @@ export default function App() {
   else if (route.startsWith('/ejercicios')) page = <Exercises />;
   else if (route.startsWith('/calendario')) page = <CalendarPage />;
   else if (route.startsWith('/stats')) page = <Stats />;
+  else if (route.startsWith('/logros')) page = <Logros />;
   else if (route.startsWith('/perfil')) page = <Profile />;
   else page = <Home />;
 
@@ -66,6 +69,7 @@ export default function App() {
         </a>
       </aside>
       <main key={route}>{page}</main>
+      <GymPrompt />
       <nav className="tabbar">
         <div className="tabbar-inner">
           {TABS.map((tab) => {

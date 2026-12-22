@@ -5,7 +5,19 @@ import { Bolt, Check } from '../components/Icons.jsx';
 import Mark from '../components/Mark.jsx';
 import DaySheet from '../components/DaySheet.jsx';
 import { t, tp } from '../i18n.js';
-import { addDays, cap, DOW_SHORT, fmtDateLong, groupColor, parseDate, relDate, todayStr } from '../utils.js';
+import { addDays, cap, DOW_SHORT, fmtDateLong, fmtKg, groupColor, parseDate, relDate, todayStr } from '../utils.js';
+
+/** Dato del día (lo elige el servidor) */
+function hintText(h) {
+  switch (h.id) {
+    case 'semana': return t('Un día más y cumples la semana.');
+    case 'racha': return t('Llevas {n} semanas seguidas entrenando.', { n: h.n });
+    case 'entrenos': return tp(h.n, 'Te falta 1 entreno para llegar a {total}.', 'Te faltan {n} entrenos para llegar a {total}.', { total: h.total });
+    case 'grupo': return t('{n} días sin entrenar {name}.', { n: h.n, name: h.name });
+    case 'progreso': return t('{name}: +{kg} kg desde que empezaste.', { name: h.name, kg: fmtKg(h.kg) });
+    default: return tp(h.n, 'Llevas 1 entreno.', 'Llevas {n} entrenos.');
+  }
+}
 
 function Ring({ value, max }) {
   const r = 42, c = 2 * Math.PI * r;
@@ -77,6 +89,7 @@ export default function Home() {
             <div><b>{sum?.month_days ?? '–'}</b><span>{t('días este mes')}</span></div>
             <div><b>{sum?.month_prs ?? '–'}</b><span>{t('PRs este mes')}</span></div>
           </div>
+          {sum?.hint && <a className="hint" href="#/logros">{hintText(sum.hint)}</a>}
         </div>
 
         <div className="section">

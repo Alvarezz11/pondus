@@ -21,10 +21,11 @@ Pondus sustituye al clásico bloc de notas del gimnasio (`Press banca - 70 kg x 
 ## Funcionalidades
 
 - **Bloc de récords:** ejercicios agrupados por grupo muscular, con su PR (`70 kg × 8`), tipo de material (barra, mancuernas, polea, máquina…) e historial completo. Cada marca se añade, nunca se sobrescribe.
-- **Detección de PR:** si en una sesión superas tu marca, se guarda sola y te avisa con un 🔥.
+- **Detección de PR:** si en una sesión superas tu marca, se guarda sola y te avisa. La primera marca de un ejercicio es el punto de partida, no cuenta como récord.
 - **1RM estimado** (fórmula de Epley) para comparar marcas con distinto número de repeticiones.
 - **Calendario:** marca los días que vas al gimnasio y qué grupos entrenaste. La duración, las notas y la sesión completa (series × kg × reps) son opcionales.
 - **Estadísticas:** racha de semanas, mapa de calor de constancia, días por semana con objetivo opcional, reparto por grupo muscular y los ejercicios que más han progresado.
+- **Logros por niveles:** constancia, entrenos, récords, fuerza y mejor mes, calculados con tus datos.
 - **Importador:** pega tu bloc de notas tal cual y Pondus reconoce grupos, ejercicios y récords, con vista previa.
 - **Multiusuario:** cada persona tiene su cuenta y solo ve sus datos. Un único administrador puede abrir o cerrar los registros.
 - **Instalable (PWA):** en el móvil se instala desde el navegador y abre a pantalla completa y sin conexión. En el ordenador tiene un diseño propio con menú lateral.

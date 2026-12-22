@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import Sheet from './Sheet.jsx';
 import Stepper from './Stepper.jsx';
 import Mark from './Mark.jsx';
-import { Trash } from './Icons.jsx';
+import { Fire, Trash } from './Icons.jsx';
 import { api } from '../api.js';
 import { useStore } from '../store.jsx';
 import { compareMarks, e1rm, fmtKg, todayStr } from '../utils.js';
@@ -13,7 +13,7 @@ import { t } from '../i18n.js';
  * exercise: resumen del ejercicio (con pr). record: si se edita.
  */
 export default function RecordSheet({ open, onClose, exercise, record }) {
-  const { refresh, toast } = useStore();
+  const { refresh, toast, askGym } = useStore();
   const editing = !!record;
   const pr = exercise?.pr;
   const bodyweight = pr ? !(pr.weight > 0) : false;
@@ -30,7 +30,7 @@ export default function RecordSheet({ open, onClose, exercise, record }) {
   }, [open, record, pr]);
 
   const w = Number(weight) || 0, r = Number(reps) || 0;
-  const beats = !editing && (w > 0 || r > 0) && compareMarks({ weight: w, reps: r }, pr) > 0;
+  const beats = !editing && !!pr && (w > 0 || r > 0) && compareMarks({ weight: w, reps: r }, pr) > 0;
 
   async function save() {
     if (w <= 0 && r <= 0) return toast(t('Indica peso o repeticiones'), 'error');
@@ -41,7 +41,11 @@ export default function RecordSheet({ open, onClose, exercise, record }) {
         toast(t('Marca actualizada'));
       } else {
         const res = await api.post('/records', { exercise_id: exercise.id, weight: w, reps: r, date, note });
-        toast(res.isPR ? `🔥 ${t('¡Nuevo PR!')}` : t('Marca guardada'), res.isPR ? 'pr' : 'info', res.isPR ? 3200 : 2200);
+        toast(t(res.isPR ? '¡Nuevo PR!' : 'Marca guardada'), res.isPR ? 'pr' : 'info', res.isPR ? 3200 : 2200);
+        await refresh();
+        onClose();
+        if (res.isPR && date === todayStr()) askGym(exercise);
+        return;
       }
       await refresh();
       onClose();
@@ -59,7 +63,7 @@ export default function RecordSheet({ open, onClose, exercise, record }) {
     <Sheet open={open} onClose={onClose} eyebrow={exercise?.name} title={t(editing ? 'Editar marca' : 'Nueva marca')}
       footer={<>
         {editing && <button className="btn danger" onClick={remove} disabled={busy} aria-label={t('Borrar')}><Trash /></button>}
-        <button className="btn primary block lg" onClick={save} disabled={busy}>{editing ? t('Guardar cambios') : beats ? `🔥 ${t('Guardar nuevo PR')}` : t('Guardar marca')}</button>
+        <button className="btn primary block lg" onClick={save} disabled={busy}>{editing ? t('Guardar cambios') : beats ? <><Fire plain /> {t('Guardar nuevo PR')}</> : t('Guardar marca')}</button>
       </>}>
       {pr && !editing && (
         <div className="card between" style={{ marginBottom: 16, padding: '12px 14px' }}>
@@ -79,7 +83,7 @@ export default function RecordSheet({ open, onClose, exercise, record }) {
       </div>
       <div className="small muted" style={{ marginTop: -6, marginBottom: 16, minHeight: 18 }}>
         {w > 0 ? <>{t('1RM estimado')}: <b style={{ color: 'var(--text)' }}>{fmtKg(e1rm(w, r))} kg</b></> : bodyweight || w === 0 ? t('Peso 0 = peso corporal (cuentan las repeticiones)') : null}
-        {beats && <span style={{ color: 'var(--accent-text)', fontWeight: 600 }}> · {t('supera tu PR')} 🔥</span>}
+        {beats && <span style={{ color: 'var(--accent-text)', fontWeight: 600 }}> · {t('supera tu PR')}</span>}
       </div>
       <div className="field">
         <label>{t('Fecha')}</label>

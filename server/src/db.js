@@ -139,6 +139,15 @@ const exCols = db.prepare('PRAGMA table_info(exercises)').all().map((c) => c.nam
 if (!userCols.includes('lang')) db.exec("ALTER TABLE users ADD COLUMN lang TEXT NOT NULL DEFAULT 'auto'");
 if (!exCols.includes('equipment')) db.exec("ALTER TABLE exercises ADD COLUMN equipment TEXT NOT NULL DEFAULT ''");
 
+// v1.8: último nivel de cada logro del que ya se ha avisado
+db.exec(`CREATE TABLE IF NOT EXISTS logros (
+  user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  familia TEXT NOT NULL,
+  nivel INTEGER NOT NULL DEFAULT 0,
+  fecha TEXT NOT NULL,
+  PRIMARY KEY (user_id, familia)
+)`);
+
 db.exec('CREATE TABLE IF NOT EXISTS settings (key TEXT PRIMARY KEY, value TEXT NOT NULL)');
 // v1.2: los tokens se guardan hasheados (SHA-256). Los antiguos (en claro, 64 hex) se invalidan una vez.
 if (!db.prepare("SELECT 1 FROM settings WHERE key = 'tokens_hashed'").get()) {

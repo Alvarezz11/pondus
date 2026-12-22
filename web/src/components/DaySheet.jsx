@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState } from 'react';
 import Sheet from './Sheet.jsx';
 import Stepper from './Stepper.jsx';
 import Mark from './Mark.jsx';
-import { ChevronLeft, Clock, Dumbbell, Note, Plus, Repeat, Search, Trash, X } from './Icons.jsx';
+import { ChevronLeft, Clock, Dumbbell, Fire, Note, Plus, Repeat, Search, Trash, X } from './Icons.jsx';
 import { api } from '../api.js';
 import { useStore } from '../store.jsx';
 import { cap, compareMarks, equipmentLabel, fmtDateLong, fmtDateShort, fmtKg, groupColor, norm, parseNum, todayStr } from '../utils.js';
@@ -127,7 +127,7 @@ export default function DaySheet({ open, onClose, date }) {
         if (res.newPRs?.length) {
           for (const p of res.newPRs) {
             const val = p.weight > 0 ? `${fmtKg(p.weight)} kg × ${p.reps}` : `${p.reps} ${t('reps')}`;
-            toast(`🔥 ${t('¡Nuevo PR!')} ${p.exercise_name} · ${val}`, 'pr', 4200);
+            toast(`${t('¡Nuevo PR!')} ${p.exercise_name} · ${val}`, 'pr', 4200);
           }
         } else toast(existing ? t('Guardado') : `💪 ${t('¡Día apuntado!')}`);
       }
@@ -227,10 +227,10 @@ export default function DaySheet({ open, onClose, date }) {
                         <div className="set-head"><span>#</span><span>kg</span><span>{t('reps')}</span><span /></div>
                         {b.sets.map((s, si) => {
                           const w = parseNum(s.weight), r = parseNum(s.reps);
-                          const isPR = (w > 0 || r > 0) && compareMarks({ weight: w, reps: r }, ex?.pr) > 0;
+                          const isPR = !!ex?.pr && (w > 0 || r > 0) && compareMarks({ weight: w, reps: r }, ex?.pr) > 0;
                           return (
                             <div className={`set-row ${isPR ? 'pr' : ''}`} key={si}>
-                              <span className="i">{isPR ? '🔥' : si + 1}</span>
+                              <span className="i">{isPR ? <Fire style={{ width: 17, height: 17, verticalAlign: -3 }} /> : si + 1}</span>
                               <input inputMode="decimal" value={s.weight} placeholder={s.hw ?? (ex?.pr?.weight > 0 ? fmtKg(ex.pr.weight) : '0')} onChange={(e) => updateSet(bi, si, 'weight', e.target.value)} aria-label={t('Peso')} />
                               <input inputMode="numeric" value={s.reps} placeholder={s.hr ?? (ex?.pr ? String(ex.pr.reps) : '0')} onChange={(e) => updateSet(bi, si, 'reps', e.target.value)} aria-label={t('Repeticiones')} />
                               <button className="del" onClick={() => removeSet(bi, si)} aria-label={t('Quitar serie')}><X /></button>

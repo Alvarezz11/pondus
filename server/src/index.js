@@ -8,6 +8,7 @@ import path from 'node:path';
 import fs from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { db, compareMarks, e1rm, bestRecord, createDefaultGroups, cleanupTokens, THEMES, ACCENTS, EQUIPMENT, LANGS, getSetting, setSetting } from './db.js';
+import { calcularLogros, logrosNuevos, mejorMes } from './logros.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const PORT = Number(process.env.PORT || 8080);
@@ -191,13 +192,15 @@ function ownExercise(userId, id) {
 }
 
 /** Marca cada récord con isPR = si al registrarse superaba a todos los anteriores. */
+/** isPR = supera una marca anterior. La primera marca de un ejercicio es el punto de partida, no un récord. */
 function annotatePRs(records) {
   const sorted = [...records].sort((a, b) => (a.date === b.date ? a.id - b.id : a.date < b.date ? -1 : 1));
   const bestByEx = new Map();
   for (const r of sorted) {
     const prev = bestByEx.get(r.exercise_id);
-    r.isPR = compareMarks(r, prev) > 0;
-    if (r.isPR) bestByEx.set(r.exercise_id, r);
+    const mejor = compareMarks(r, prev) > 0;
+    r.isPR = !!prev && mejor;
+    if (mejor) bestByEx.set(r.exercise_id, r);
   }
   return sorted;
 }
@@ -509,7 +512,7 @@ api.post('/records', (req, res) => {
   const date = isDate(req.body.date) ? req.body.date : localToday();
   const prev = bestRecord(db.prepare('SELECT * FROM records WHERE exercise_id = ?').all(e.id));
   const rec = insertRecord(req.user.id, e.id, { ...m, date, note: str(req.body.note, 300) });
-  res.json({ record: rec, isPR: compareMarks(rec, prev) > 0 });
+  res.json({ record: rec, isPR: !!prev && compareMarks(rec, prev) > 0 });
 });
 
 api.patch('/records/:id', (req, res) => {
@@ -608,8 +611,8 @@ api.put('/workouts/:date', (req, res) => {
         const prev = bestRecord(db.prepare('SELECT * FROM records WHERE exercise_id = ?').all(exId));
         if (compareMarks(best, prev) > 0) {
           insertRecord(uid, exId, { date, weight: best.weight, reps: best.reps, source: 'session', workout_id: w.id });
-          newPRs.push({ exercise_id: exId, exercise_name: best.ex.name, weight: best.weight, reps: best.reps,
-            prev: prev ? { weight: prev.weight, reps: prev.reps } : null });
+          if (prev) newPRs.push({ exercise_id: exId, exercise_name: best.ex.name, weight: best.weight, reps: best.reps,
+            prev: { weight: prev.weight, reps: prev.reps } });
         }
       }
     }
@@ -640,8 +643,9 @@ function weekCounts(dates) {
   for (const d of dates) { const ws = weekStart(d); m.set(ws, (m.get(ws) || 0) + 1); }
   return m;
 }
-function streaks(dates, goalIn, today) {
-  const goal = Math.max(1, goalIn || 0); // sin objetivo: basta con ir 1 día a la semana
+/** Racha: semanas seguidas entrenando. Basta con ir 1 día; el objetivo semanal va aparte. */
+function streaks(dates, today) {
+  const goal = 1;
   if (!dates.length) return { current: 0, best: 0 };
   const counts = weekCounts(dates);
   const thisWeek = weekStart(today);
@@ -659,6 +663,42 @@ function streaks(dates, goalIn, today) {
   return { current, best: Math.max(best, current) };
 }
 
+function logrosDe(uid, dates, recs, s) {
+  return calcularLogros({ racha: s.best, entrenos: dates.length, records: recs.filter((r) => r.isPR).length,
+    fuerza: Math.max(0, ...recs.map((r) => r.weight)), mes: mejorMes(dates) });
+}
+function datosLogros(uid, today) {
+  const dates = db.prepare('SELECT date FROM workouts WHERE user_id = ? AND date <= ? ORDER BY date').all(uid, today).map((r) => r.date);
+  const recs = annotatePRs(db.prepare('SELECT * FROM records WHERE user_id = ?').all(uid));
+  return logrosDe(uid, dates, recs, streaks(dates, today));
+}
+/** Frase corta con un dato del usuario para Inicio. Cambia cada día; el texto lo traduce el cliente. */
+function pista(user, today, dates, recs, s) {
+  const uid = user.id, out = [];
+  const ws = weekStart(today);
+  const left = user.weekly_goal - dates.filter((d) => d >= ws).length;
+  if (left === 1) out.push({ id: 'semana' });
+  if (s.current >= 2) out.push({ id: 'racha', n: s.current });
+  const ent = logrosDe(uid, dates, recs, s).find((l) => l.id === 'entrenos');
+  if (dates.length && ent.siguiente && ent.siguiente - ent.valor <= 10) out.push({ id: 'entrenos', n: ent.siguiente - ent.valor, total: ent.siguiente });
+  const parado = db.prepare(`SELECT g.name, MAX(w.date) AS d FROM workout_groups wg JOIN workouts w ON w.id = wg.workout_id JOIN groups g ON g.id = wg.group_id
+                             WHERE w.user_id = ? AND w.date <= ? GROUP BY g.id HAVING d BETWEEN ? AND ? ORDER BY d LIMIT 1`).get(uid, today, addDays(today, -30), addDays(today, -7));
+  if (parado) out.push({ id: 'grupo', name: parado.name, n: Math.round((toUTC(today) - toUTC(parado.d)) / 86400e3) });
+  const porEx = new Map();
+  for (const r of recs) { const x = porEx.get(r.exercise_id) || { first: r, best: r }; if (compareMarks(r, x.best) > 0) x.best = r; porEx.set(r.exercise_id, x); }
+  let top = null;
+  for (const [id, x] of porEx) { const kg = x.first.weight > 0 ? x.best.weight - x.first.weight : 0; if (kg > (top?.kg ?? 0)) top = { id, kg }; }
+  if (top) out.push({ id: 'progreso', kg: Math.round(top.kg * 100) / 100, name: db.prepare('SELECT name FROM exercises WHERE id = ?').get(top.id)?.name });
+  if (!out.length) return dates.length ? { id: 'dias', n: dates.length } : null;
+  return out[Math.round(toUTC(today) / 86400e3) % out.length];
+}
+
+api.get('/logros', (req, res) => res.json({ logros: datosLogros(req.user.id, todayFrom(req)) }));
+api.post('/logros/avisos', (req, res) => {
+  const today = todayFrom(req);
+  res.json({ nuevos: logrosNuevos(db, req.user.id, datosLogros(req.user.id, today), today) });
+});
+
 api.get('/stats/summary', (req, res) => {
   const uid = req.user.id;
   const today = todayFrom(req);
@@ -668,9 +708,10 @@ api.get('/stats/summary', (req, res) => {
   const we = addDays(ws, 6);
   const month = today.slice(0, 7);
   const recs = annotatePRs(db.prepare('SELECT * FROM records WHERE user_id = ?').all(uid));
-  const s = streaks(dates, goal, today);
+  const s = streaks(dates, today);
   res.json({
     today,
+    hint: pista(req.user, today, dates, recs, s),
     weekly_goal: goal,
     week: { start: ws, dates: dates.filter((d) => d >= ws && d <= we) },
     month_days: dates.filter((d) => d.startsWith(month)).length,
@@ -726,7 +767,7 @@ api.get('/stats', (req, res) => {
   }
   progress.sort((x, y) => y.pct - x.pct);
 
-  const s = streaks(dates, goal, today);
+  const s = streaks(dates, today);
   const since6m = addDays(today, -182);
   res.json({
     today, weekly_goal: goal,

@@ -18,6 +18,10 @@ export const Check = I(<path d="M20 6 9 17l-5-5" />);
 export const X = I(<path d="M18 6 6 18M6 6l12 12" />);
 export const Trash = I(<><path d="M4 7h16M10 11v6M14 11v6" /><path d="M5 7l1 13a1 1 0 0 0 1 1h10a1 1 0 0 0 1-1l1-13M9 7V4h6v3" /></>);
 export const Flame = I(<path d="M12 21c-4 0-7-2.7-7-6.5 0-3 2-5 3.5-6.5.3 1.6 1.2 2.6 2.2 3C10.3 8 11.5 5 14 3c0 3 5 5.5 5 11.5C19 18.3 16 21 12 21Z" />);
+/** Fuego relleno en el color de acento (o el del texto con `plain`) */
+export function Fire({ plain, ...p }) {
+  return <svg viewBox="0 0 24 24" aria-hidden="true" fill={plain ? 'currentColor' : 'var(--accent)'} {...p}><path d="M12 22c-4.300 0-7.500-2.900-7.500-7.100 0-3.200 2.100-5.300 3.700-6.900.3 1.700 1.200 2.700 2.200 3.100C10 7.700 11.300 4.300 14 2c0 3.200 5.500 6 5.500 12.500C19.500 19 16.300 22 12 22Z" /></svg>;
+}
 export const Trophy = I(<><path d="M8 4h8v5a4 4 0 0 1-8 0V4Z" /><path d="M8 6H5a3 3 0 0 0 3 4M16 6h3a3 3 0 0 1-3 4M12 13v4M8.5 21h7M9.5 17h5v4h-5z" /></>);
 export const Bolt = I(<path d="M13 2 4 14h7l-1 8 9-12h-7l1-8Z" />);
 export const Target = I(<><circle cx="12" cy="12" r="9" /><circle cx="12" cy="12" r="5" /><circle cx="12" cy="12" r="1" /></>);
