@@ -193,6 +193,30 @@ a.item:hover, button.item:hover { background: var(--surface-2); }
 .niveles span { height: 26px; display: inline-flex; align-items: center; padding: 0 10px; border-radius: 99px; background: var(--surface-2); color: var(--text-2); font-size: 12.5px; font-weight: 600; }
 .niveles span.on { background: var(--accent-soft); color: var(--accent-text); }
 
+/* ================= técnica ================= */
+.tec { filter: var(--tec-filter, none); }
+img.tec { display: block; flex-shrink: 0; object-fit: contain; }
+.btn.como { background: var(--surface); height: 40px; padding: 0 12px 0 7px; gap: 6px; font-weight: 500; color: var(--text-2); box-shadow: var(--shadow); }
+.como-fila { display: flex; align-items: center; gap: 12px; width: 100%; padding: 8px 16px 8px 12px; text-align: left; font-size: 14px; color: var(--text-2); }
+.como-fila > svg { width: 17px; height: 17px; color: var(--text-3); }
+.tec-item { padding: 8px 14px 8px 8px; }
+.chip.linea { background: transparent; box-shadow: none; border-color: var(--surface-3); color: var(--text-2); }
+.chip.linea[aria-pressed='true'] { border-color: var(--accent-text); color: var(--accent-text); }
+.tira { display: block; width: 100%; padding-top: 100%; background-size: 300% 100%; background-repeat: no-repeat; }
+.posturas { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 8px; }
+.posturas.una { grid-template-columns: minmax(0, 1fr); }
+.posturas .card { padding: 0; margin: 0; overflow: hidden; text-align: left; }
+.posturas .pie { display: flex; align-items: center; gap: 8px; padding: 8px 14px 12px; font-weight: 600; }
+.posturas .pie b, .paso b { font-size: 20px; font-weight: 800; line-height: 1.1; }
+.musculos { display: flex; align-items: center; gap: 12px; padding: 12px 16px 12px 8px; }
+.musculos .tira { width: 56%; max-width: 230px; padding-top: 56%; flex-shrink: 0; }
+@media (min-width: 440px) { .musculos .tira { width: 230px; padding-top: 230px; } }
+.leyenda { display: flex; align-items: center; gap: 7px; margin-bottom: 2px; }
+.leyenda i { width: 10px; height: 10px; border-radius: 3px; background: var(--accent); }
+.leyenda i.sec { opacity: .45; }
+.paso { display: flex; gap: 12px; margin-bottom: 10px; }
+.paso b { width: 12px; flex-shrink: 0; }
+
 /* ================= navegación móvil ================= */
 .tabbar {
   position: fixed; left: 0; right: 0; bottom: 0; z-index: 30;

@@ -25,6 +25,7 @@ Pondus replaces the classic gym notebook (`Bench press - 70 kg x 8`) with a web 
 - **Estimated 1RM** (Epley formula) to compare sets with different rep counts.
 - **Calendar:** mark the days you go to the gym and which muscle groups you trained. Duration, notes and the full session (sets × kg × reps) are optional.
 - **Statistics:** weekly streak, consistency heatmap, days per week with an optional goal, muscle group split and the exercises that have progressed the most.
+- **Technique catalogue:** 139 exercises with their variants (barbell, dumbbells, cable, machine…), start and movement images, muscles worked, steps and common mistake. Each of your exercises can be linked to its entry.
 - **Tiered achievements:** consistency, workouts, records, strength and best month, computed from your data.
 - **Importer:** paste your notes as they are and Pondus recognises groups, exercises and records, with a preview.
 - **Multi-user:** everyone has their own account and only sees their own data. A single administrator can open or close sign-ups.

@@ -486,7 +486,9 @@ api.patch('/exercises/:id', (req, res) => {
   const notes = req.body.notes !== undefined ? str(req.body.notes, 500) : e.notes;
   const archived = req.body.archived !== undefined ? (req.body.archived ? 1 : 0) : e.archived;
   const equipment = req.body.equipment !== undefined ? (EQUIPMENT.includes(req.body.equipment) ? req.body.equipment : '') : e.equipment;
-  db.prepare('UPDATE exercises SET name = ?, group_id = ?, notes = ?, archived = ?, equipment = ? WHERE id = ?').run(name, group, notes, archived, equipment, e.id);
+  const tecnica = req.body.tecnica !== undefined ? str(req.body.tecnica, 60) : e.tecnica;
+  if (!/^[a-z0-9-]*$/.test(tecnica)) throw bad('Técnica no válida');
+  db.prepare('UPDATE exercises SET name = ?, group_id = ?, notes = ?, archived = ?, equipment = ?, tecnica = ? WHERE id = ?').run(name, group, notes, archived, equipment, tecnica, e.id);
   res.json({ exercise: exerciseSummaries(req.user.id).find((x) => x.id === e.id) });
 });
 

@@ -12,6 +12,7 @@ import CalendarPage from './pages/CalendarPage.jsx';
 import Stats from './pages/Stats.jsx';
 import Profile from './pages/Profile.jsx';
 import Logros from './pages/Logros.jsx';
+import Tecnica, { TecnicaDetalle } from './pages/Tecnica.jsx';
 import GymPrompt from './components/GymPrompt.jsx';
 
 function useHashRoute() {
@@ -27,7 +28,7 @@ function useHashRoute() {
 
 const TABS = [
   { href: '#/', label: 'Inicio', icon: HomeIcon, match: (r) => r === '/' },
-  { href: '#/ejercicios', label: 'Ejercicios', icon: Dumbbell, match: (r) => r.startsWith('/ejercicios') },
+  { href: '#/ejercicios', label: 'Ejercicios', icon: Dumbbell, match: (r) => r.startsWith('/ejercicios') || r.startsWith('/tecnica') },
   { href: '#/calendario', label: 'Calendario', icon: Calendar, match: (r) => r.startsWith('/calendario') },
   { href: '#/stats', label: 'Stats', icon: Chart, match: (r) => r.startsWith('/stats') },
   { href: '#/perfil', label: 'Ajustes', icon: Settings, match: (r) => r.startsWith('/perfil') },
@@ -49,6 +50,8 @@ export default function App() {
   else if (route.startsWith('/ejercicios')) page = <Exercises />;
   else if (route.startsWith('/calendario')) page = <CalendarPage />;
   else if (route.startsWith('/stats')) page = <Stats />;
+  else if (/^\/tecnica\/[a-z0-9-]+$/.test(route)) page = <TecnicaDetalle id={route.slice(9)} />;
+  else if (route.startsWith('/tecnica')) page = <Tecnica />;
   else if (route.startsWith('/logros')) page = <Logros />;
   else if (route.startsWith('/perfil')) page = <Profile />;
   else page = <Home />;

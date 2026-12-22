@@ -40,7 +40,10 @@ export default function Exercises() {
           <div className="kicker">{tp(active.length, '1 ejercicio', '{n} ejercicios')}</div>
           <h1 className="title">{t('Ejercicios')}</h1>
         </div>
-        <button className="btn primary desktop-only" onClick={() => setAdding(true)}><Plus /> {t('Nuevo ejercicio')}</button>
+        <div className="row">
+          <a className="btn sm como" href="#/tecnica"><img className="tec" src="/assets/tecnica-1/curl-con-mancuernas-m.webp" alt="" width="28" height="28" />{t('Cómo se hace')}</a>
+          <button className="btn primary desktop-only" onClick={() => setAdding(true)}><Plus /> {t('Nuevo ejercicio')}</button>
+        </div>
       </div>
 
       <div className="cols main-side" style={{ marginBottom: 6 }}>

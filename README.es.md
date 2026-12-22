@@ -25,6 +25,7 @@ Pondus sustituye al clásico bloc de notas del gimnasio (`Press banca - 70 kg x 
 - **1RM estimado** (fórmula de Epley) para comparar marcas con distinto número de repeticiones.
 - **Calendario:** marca los días que vas al gimnasio y qué grupos entrenaste. La duración, las notas y la sesión completa (series × kg × reps) son opcionales.
 - **Estadísticas:** racha de semanas, mapa de calor de constancia, días por semana con objetivo opcional, reparto por grupo muscular y los ejercicios que más han progresado.
+- **Catálogo de técnica:** 139 ejercicios con sus variantes (barra, mancuernas, polea, máquina…), imagen de inicio y de ejecución, músculos que trabajan, pasos y fallo típico. Cada ejercicio tuyo se puede vincular con el suyo.
 - **Logros por niveles:** constancia, entrenos, récords, fuerza y mejor mes, calculados con tus datos.
 - **Importador:** pega tu bloc de notas tal cual y Pondus reconoce grupos, ejercicios y récords, con vista previa.
 - **Multiusuario:** cada persona tiene su cuenta y solo ve sus datos. Un único administrador puede abrir o cerrar los registros.

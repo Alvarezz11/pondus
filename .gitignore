@@ -3,3 +3,8 @@ web/dist/
 data/
 *.log
 .env
+herramientas/tecnica/makehuman/
+herramientas/tecnica/*.npz
+herramientas/tecnica/*.so
+herramientas/tecnica/hoja_*.png
+__pycache__/

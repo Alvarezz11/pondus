@@ -1,8 +1,9 @@
 import { useMemo, useState } from 'react';
 import { useApi, useStore } from '../store.jsx';
-import { ChevronLeft, Edit, Plus } from '../components/Icons.jsx';
+import { ChevronLeft, ChevronRight, Edit, Plus } from '../components/Icons.jsx';
 import Mark from '../components/Mark.jsx';
 import { LineChart } from '../components/Charts.jsx';
+import TechniqueSheet from '../components/TechniqueSheet.jsx';
 import RecordSheet from '../components/RecordSheet.jsx';
 import ExerciseSheet from '../components/ExerciseSheet.jsx';
 import { t, tp } from '../i18n.js';
@@ -14,6 +15,8 @@ export default function ExerciseDetail({ id }) {
   const [metric, setMetric] = useState(null);
   const [recordSheet, setRecordSheet] = useState(null);
   const [editing, setEditing] = useState(false);
+  const [tecnicaSheet, setTecnicaSheet] = useState(false);
+  const verTecnica = (x) => { location.hash = `#/tecnica/${x}?ej=${id}`; };
 
   const ex = data?.exercise;
   const records = data?.records ?? [];
@@ -66,6 +69,11 @@ export default function ExerciseDetail({ id }) {
             <button className="btn primary block lg" style={{ marginTop: 18 }} onClick={() => setRecordSheet({})}><Plus /> {t('Nueva marca')}</button>
           </div>
 
+          <button className="card como-fila" onClick={() => (ex.tecnica ? verTecnica(ex.tecnica) : setTecnicaSheet(true))}>
+            <img className="tec" src={`/assets/tecnica-1/${ex.tecnica || 'curl-con-mancuernas'}-m.webp`} alt="" width="40" height="40" style={ex.tecnica ? undefined : { opacity: .45 }} />
+            <span className="grow">{t('Cómo se hace')}</span><ChevronRight />
+          </button>
+
           {records.length > 1 && (
             <div className="card">
               <div className="between" style={{ marginBottom: 14 }}>
@@ -103,6 +111,7 @@ export default function ExerciseDetail({ id }) {
         )}
       </div>
 
+      <TechniqueSheet open={tecnicaSheet} onClose={() => setTecnicaSheet(false)} exercise={ex} onLinked={verTecnica} />
       <RecordSheet open={!!recordSheet} onClose={() => setRecordSheet(null)} exercise={ex} record={recordSheet?.record} />
       <ExerciseSheet open={editing} onClose={() => setEditing(false)} exercise={ex} onDeleted={() => { location.hash = '#/ejercicios'; }} />
     </div>

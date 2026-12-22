@@ -138,6 +138,8 @@ db.exec('CREATE UNIQUE INDEX IF NOT EXISTS idx_users_google ON users(google_sub)
 const exCols = db.prepare('PRAGMA table_info(exercises)').all().map((c) => c.name);
 if (!userCols.includes('lang')) db.exec("ALTER TABLE users ADD COLUMN lang TEXT NOT NULL DEFAULT 'auto'");
 if (!exCols.includes('equipment')) db.exec("ALTER TABLE exercises ADD COLUMN equipment TEXT NOT NULL DEFAULT ''");
+// v2.0: técnica del catálogo vinculada al ejercicio (vacío = ninguna)
+if (!exCols.includes('tecnica')) db.exec("ALTER TABLE exercises ADD COLUMN tecnica TEXT NOT NULL DEFAULT ''");
 
 // v1.8: último nivel de cada logro del que ya se ha avisado
 db.exec(`CREATE TABLE IF NOT EXISTS logros (
